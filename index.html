@@ -34,6 +34,7 @@ h1{font-size:34px;line-height:1.05;margin:0;font-weight:900;letter-spacing:.02em
 .sub{color:var(--mut);font-size:14px;margin-top:6px}
 .icon-btn{width:44px;height:44px;display:grid;place-items:center;background:var(--card);border:1px solid var(--line)}
 .scan{display:grid;grid-template-columns:1fr auto;gap:10px;margin-bottom:12px}
+.scan .txt{grid-column:1/-1;min-height:50px;border-radius:16px;font-weight:700;font-size:16px;background:var(--card);border:1px solid var(--line);color:var(--ink);cursor:pointer}
 .scan label{position:relative;display:flex;align-items:center;justify-content:center;gap:10px;min-height:64px;border-radius:16px;font-weight:700;font-size:18px;cursor:pointer}
 .scan .cam{background:var(--acc);color:#fff;box-shadow:0 6px 0 #b8400d}
 .scan .cam:active{transform:translateY(3px);box-shadow:0 3px 0 #b8400d}
@@ -111,6 +112,7 @@ details summary{cursor:pointer;color:var(--mut);font-size:14px;margin-bottom:8px
 <div class="scan">
   <label class="cam"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>拍名片掃描<input type="file" id="camIn" accept="image/*" capture="environment"></label>
   <label class="lib">從相簿<input type="file" id="libIn" accept="image/*" multiple></label>
+  <button class="txt" id="txtBtn" type="button">用 iPhone 內建文字辨識新增（較準）</button>
 </div>
 <p class="note" id="aiNote">拍照後在手機上直接辨識文字（不用網路），自動填入姓名、公司、電話並分類。辨識完請看一眼，有錯字再改。</p>
 <div class="queue" id="queue"></div>
@@ -265,6 +267,26 @@ async function handle(files){
   if(!ok||!c.name||files.length===1)openCard(c.id,!c.name);else toast(`${c.name||"名片"} → ${c.category}`);
  }
 }
+/* ---------- iPhone 內建「原況文字」：掃描或貼上文字 ---------- */
+function textSheet(title,onText){
+ const bg=sheet(`<h3>${esc(title)}</h3>
+ <p class="note">用 iPhone 內建的文字辨識（原況文字），通常比本機辨識準，不用網路也不花錢。兩種方法擇一：</p>
+ <ol class="note" style="padding-left:20px;margin:6px 0 10px;line-height:1.7"><li>點一下下面的框，再點一次選「掃描文字」（或按鍵盤上方的掃描圖示），把相機對準名片，按「插入」。</li><li>在「照片」打開名片照片，長按上面的字，選「全選」再「拷貝」，回來長按框框選「貼上」。</li></ol>
+ <textarea id="lt" rows="8" style="width:100%;font-size:16px;border:1px solid var(--line);border-radius:12px;padding:10px" placeholder="在這裡掃描或貼上名片上的文字"></textarea>
+ <div class="acts"><button class="pri" id="go">填入名片</button><button type="button" id="cx">取消</button></div>`);
+ bg.querySelector("#cx").onclick=close;
+ bg.querySelector("#go").onclick=()=>{const t=bg.querySelector("#lt").value.trim();if(!t){toast("還沒有文字");return}close();onText(t)};
+ setTimeout(()=>bg.querySelector("#lt").focus(),250)}
+function fromText(c,t,keepCat){
+ const r=parseCard(t),oldCo=c.company;
+ FIELDS.forEach(([k])=>{if(k!=="note"&&r[k])c[k]=String(r[k]).trim()});
+ if(Array.isArray(r.scope)&&r.scope.length)c.scope=splitScope(r.scope.join("、"));else if(c.company!==oldCo)c.scope=[];
+ c.raw=t;c.ocr="ios";
+ if(!keepCat||!c.category||c.category==="其他"||c.company!==oldCo)c.category=guess(c);
+ return c}
+$("#txtBtn").addEventListener("click",()=>textSheet("用 iPhone 文字新增名片",async t=>{
+ const c={id:"c"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),created:Date.now(),category:"其他",scope:[]};
+ FIELDS.forEach(([k])=>c[k]="");fromText(c,t);await put(c);openCard(c.id,!c.name)}));
 for(const id of["#camIn","#libIn"])$(id).addEventListener("change",e=>{const fs=[...e.target.files];e.target.value="";if(fs.length)handle(fs)});
 
 /* ---------- 畫面 ---------- */
@@ -307,7 +329,7 @@ function openCard(id,editing){
  <h3>${esc(c.name||"新名片")}</h3><div style="color:var(--mut)">${esc([c.title,c.company].filter(Boolean).join("・"))}</div>
  ${scopeOf(c).length?`<div class="chips" style="margin-top:8px">${chips(c)}</div>`:""}
  <div class="acts">${tel?`<a href="tel:${esc(tel)}">撥打 ${esc(c.mobile||c.phone)}</a>`:""}${c.email?`<a href="mailto:${esc(c.email)}">${esc(c.email)}</a>`:""}${/^https:\/\//.test(c.website)?`<a href="${esc(c.website)}" target="_blank" rel="noopener">網站</a>`:""}<button id="cp">分享（複製文字傳 LINE）</button><button id="vc">複製 vCard</button></div>
- <div class="acts"><button id="rot">↻ 轉 90° 重新辨識</button><button id="re">重新辨識</button></div>
+ <div class="acts"><button id="lt2">用 iPhone 文字重新填</button><button id="rot">↻ 轉 90° 重新辨識</button><button id="re">重新辨識</button></div>
  ${c.raw?`<details><summary>辨識到的原始文字（可對照修正）</summary><div class="raw">${esc(c.raw)}</div></details>`:""}
  <form id="ef">
  <label class="fld"><span>資料夾</span><select name="category">${folders().map(f=>`<option ${f.id===c.category?"selected":""}>${esc(f.id)}</option>`).join("")}</select></label>
@@ -325,6 +347,7 @@ function openCard(id,editing){
  bg.querySelector("#vc").onclick=()=>copy(vcard(c));
  bg.querySelector("#rot").onclick=()=>redo(c,90);
  bg.querySelector("#re").onclick=()=>redo(c,0);
+ bg.querySelector("#lt2").onclick=()=>textSheet("用 iPhone 文字重新填",async t=>{const n=fromText({...c},t,true);await put(n);toast("已用 iPhone 文字填入");openCard(n.id)});
  if(editing)setTimeout(()=>f.querySelector('[name=name]').focus(),250);
 }
 async function redo(c,deg){
