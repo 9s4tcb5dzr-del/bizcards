@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>工程名片夾</title>
+<meta name="description" content="離線名片管理：拍名片、本機辨識文字、依行業自動分類，可搜尋、匯出 Excel。">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#f05a1a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="名片夾">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/icon-192.png">
+<style>
+/* VOICE: 工地現場的實用工具，俐落、可單手操作
+   IDEA: 一盒有彩色分頁標籤的名片夾，每個行業一格
+   COLOUR and TYPE: 暖灰水泥底、墨黑字、施工橘強調；系統內建中文字體（離線可用）
+   LAYOUT: 手機單欄，最寬 640px，底部彈出名片詳情 */
+:root{color-scheme:light dark;--bg:light-dark(#f2f0eb,#16171a);--card:light-dark(#fff,#212328);--ink:light-dark(#1b1d22,#eceae4);--mut:light-dark(#6b6a66,#9c9a94);--line:light-dark(#dedad2,#33353b);--acc:#f05a1a;--acc2:light-dark(#fff3ec,#3a2116)}
+@supports not (color:light-dark(#000,#fff)){:root{--bg:#f2f0eb;--card:#fff;--ink:#1b1d22;--mut:#6b6a66;--line:#dedad2;--acc2:#fff3ec}@media(prefers-color-scheme:dark){:root{--bg:#16171a;--card:#212328;--ink:#eceae4;--mut:#9c9a94;--line:#33353b;--acc2:#3a2116}}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "PingFang TC","Noto Sans TC","Noto Sans CJK TC","Microsoft JhengHei","Heiti TC",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+.wrap{max-width:640px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) 16px calc(96px + env(safe-area-inset-bottom))}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;min-height:44px;border-radius:12px}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,label:focus-within{outline:3px solid var(--acc);outline-offset:2px}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:8px 0 16px}
+h1{font-size:34px;line-height:1.05;margin:0;font-weight:900;letter-spacing:.02em}
+.sub{color:var(--mut);font-size:14px;margin-top:6px}
+.icon-btn{width:44px;height:44px;display:grid;place-items:center;background:var(--card);border:1px solid var(--line)}
+.scan{display:grid;grid-template-columns:1fr auto;gap:10px;margin-bottom:12px}
+.scan label{position:relative;display:flex;align-items:center;justify-content:center;gap:10px;min-height:64px;border-radius:16px;font-weight:700;font-size:18px;cursor:pointer}
+.scan .cam{background:var(--acc);color:#fff;box-shadow:0 6px 0 #b8400d}
+.scan .cam:active{transform:translateY(3px);box-shadow:0 3px 0 #b8400d}
+.scan .lib{background:var(--card);border:1px solid var(--line);padding:0 18px;font-size:15px}
+.scan input{position:absolute;opacity:0;width:1px;height:1px}
+.note{font-size:13px;color:var(--mut);margin:0 0 16px}
+.queue{display:grid;gap:8px;margin-bottom:16px}
+.job{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px}
+.job img{width:64px;height:40px;object-fit:cover;border-radius:6px;flex:none}
+.job .t{font-size:14px;flex:1}
+.job .bar{height:4px;background:var(--line);border-radius:2px;margin-top:6px;overflow:hidden}
+.job .bar i{display:block;height:100%;width:40%;background:var(--acc);animation:slide 1.2s ease-in-out infinite}
+@keyframes slide{0%{transform:translateX(-100%)}100%{transform:translateX(250%)}}
+.chip{display:inline-flex;align-items:center;font-size:13px;line-height:1.2;padding:4px 9px;border-radius:999px;background:var(--acc2);color:var(--acc);font-weight:500;white-space:nowrap}
+.chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
+.scopes{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:-8px 0 18px}
+.scopes .lab{font-size:13px;color:var(--mut);margin-right:2px}
+.scopes .chip{min-height:34px;padding:0 12px;border:1px solid transparent}
+.scopes .chip.on{background:var(--acc);color:#fff}
+.search{position:relative;margin-bottom:18px}
+.search input{width:100%;height:48px;border-radius:14px;border:1px solid var(--line);background:var(--card);padding:0 14px 0 42px;font-size:16px}
+.search svg{position:absolute;left:14px;top:14px;color:var(--mut)}
+
+.sec-h{display:flex;justify-content:space-between;align-items:center;margin:0 0 10px}
+.sec-h h2{font-size:20px;margin:0}
+.sec-h button{font-size:14px;color:var(--acc);font-weight:700;padding:0 6px}
+.folders{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 12px;margin-bottom:24px}
+.fold{position:relative;text-align:left;padding:22px 14px 14px;background:var(--card);border:1px solid var(--line);border-radius:4px 14px 14px 14px;min-height:96px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 2px 0 var(--line)}
+.fold::before{content:"";position:absolute;left:-1px;top:-11px;width:58%;height:14px;background:var(--c);border-radius:8px 8px 0 0}
+.fold::after{content:"";position:absolute;left:0;right:0;top:0;height:6px;background:var(--c);border-radius:0 13px 0 0}
+.fold b{font-size:18px}
+.fold .n{font-size:28px;font-weight:900;line-height:1;color:var(--c)}
+.fold .hint{font-size:13px;color:var(--mut)}
+.fold.on{outline:3px solid var(--c);outline-offset:2px}
+@media(min-width:520px){.folders{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+.list{display:grid;gap:10px}
+.row{display:grid;grid-template-columns:84px minmax(0,1fr);gap:12px;align-items:center;text-align:left;background:var(--card);border:1px solid var(--line);border-left:6px solid var(--c);border-radius:12px;padding:10px}
+.row .th{width:84px;height:52px;border-radius:6px;background:var(--bg) center/cover;display:grid;place-items:center;color:var(--mut);font-size:12px}
+.row .nm{font-weight:700;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .co{font-size:14px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .tag{font-size:12px;color:var(--c);font-weight:700}
+.empty{text-align:center;color:var(--mut);padding:28px 12px;border:2px dashed var(--line);border-radius:16px}
+
+.sheet-bg{position:fixed;inset:0;background:rgb(0 0 0/.45);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--bg);width:100%;max-width:640px;max-height:92dvh;overflow:auto;border-radius:20px 20px 0 0;padding:14px 16px calc(20px + env(safe-area-inset-bottom));animation:up .22s ease-out}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+.grab{width:44px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 12px}
+.sheet img.big{width:100%;border-radius:10px;display:block;margin-bottom:12px;background:var(--card)}
+.sheet h3{font-size:24px;margin:0 0 4px;line-height:1.2}
+.fld{display:grid;gap:4px;margin-bottom:10px}
+.fld span{font-size:13px;color:var(--mut)}
+.fld input,.fld select,.fld textarea{width:100%;min-height:46px;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:8px 12px;font-size:16px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.acts a,.acts button{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:12px;background:var(--card);border:1px solid var(--line);text-decoration:none;color:var(--ink);font-size:15px}
+.acts .pri{background:var(--acc);color:#fff;border-color:var(--acc);font-weight:700}
+.acts .dng{color:#c62828}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:24px;z-index:30;font-size:15px;max-width:90vw}
+.menu{display:grid;gap:8px}
+.menu button,.menu label.mbtn{display:flex;align-items:center;background:var(--card);border:1px solid var(--line);text-align:left;padding:0 16px;min-height:52px;border-radius:12px;cursor:pointer}
+.menu label.mbtn input{position:absolute;opacity:0;width:1px;height:1px}
+.dup{background:var(--acc2);color:var(--acc);border-radius:10px;padding:8px 12px;font-size:14px;margin-bottom:10px}
+.raw{white-space:pre-wrap;font-size:13px;color:var(--mut);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:0 0 12px}
+details summary{cursor:pointer;color:var(--mut);font-size:14px;margin-bottom:8px}
+.ok{color:#2e7d32}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <div><h1>工程名片夾</h1><div class="sub" id="stat">載入中…</div></div>
+  <button class="icon-btn" id="moreBtn" aria-label="更多功能"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>
+</header>
+<div class="scan">
+  <label class="cam"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>拍名片掃描<input type="file" id="camIn" accept="image/*" capture="environment"></label>
+  <label class="lib">從相簿<input type="file" id="libIn" accept="image/*" multiple></label>
+</div>
+<p class="note" id="aiNote">拍照後在手機上直接辨識文字（不用網路），自動填入姓名、公司、電話並分類。辨識完請看一眼，有錯字再改。</p>
+<div class="queue" id="queue"></div>
+<div class="search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="q" type="search" placeholder="搜尋姓名、公司、電話、地址…" autocomplete="off"></div>
+
+<div class="sec-h"><h2 id="foldTitle">資料夾</h2><button id="addFolder">＋ 新資料夾</button></div>
+<div class="folders" id="folders"></div>
+<div class="scopes" id="scopes"></div>
+
+<div class="sec-h"><h2 id="listTitle">全部名片</h2><span><button id="clearF" class="hide">顯示全部</button><button id="xlsBtn">下載 Excel</button></span></div>
+<div class="list" id="list"></div>
+</div>
+<div id="sheetHost"></div>
+<div id="toast" class="toast hide" role="status"></div>
+
+<script src="parse.js"></script>
+<script>
+{
+const DEF=[
+ {id:"營造",c:"#c2410c",hint:"營造廠、土木、結構、鋼構"},
+ {id:"機電",c:"#1d5fd8",hint:"水電、空調、消防、弱電"},
+ {id:"室內裝修",c:"#a16207",hint:"室內設計、統包、裝修工程"},
+ {id:"木作系統櫃",c:"#7c4a1e",hint:"木作、系統櫃、地板"},
+ {id:"油漆塗裝",c:"#0f766e",hint:"油漆、防水、塗料"},
+ {id:"建材供應",c:"#6b5ca5",hint:"磁磚、石材、玻璃、五金"},
+ {id:"衛浴廚具",c:"#0e7490",hint:"衛浴、廚具、設備"},
+ {id:"設計建築",c:"#be185d",hint:"建築師、設計事務所"},
+ {id:"其他",c:"#57534e",hint:"未能判斷的名片"}];
+const KW={"營造":["營造","土木","結構","鋼構","建設","工程股份","模板","鋼筋","混凝土","基礎"],"機電":["機電","水電","空調","冷氣","消防","電機","弱電","配電","電氣","給排水","監控","照明"],"室內裝修":["室內裝修","裝修","統包","裝潢","室內設計工程"],"木作系統櫃":["木作","系統櫃","系統家具","地板","木業","櫥櫃"],"油漆塗裝":["油漆","塗裝","防水","塗料","漆"],"建材供應":["建材","磁磚","石材","玻璃","五金","鋁門窗","門窗","窗簾","壁紙","板材"],"衛浴廚具":["衛浴","廚具","廚房","浴室","熱水器"],"設計建築":["建築師","設計","事務所","空間設計"]};
+const FIELDS=[["name","姓名"],["title","職稱"],["company","公司"],["mobile","手機"],["phone","電話"],["fax","傳真"],["email","Email"],["website","網站"],["address","地址"],["taxid","統一編號"],["line","LINE ID"],["note","備註"]];
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let cards=[],custom=[],cur=null;
+const scopeOf=c=>Array.isArray(c.scope)?c.scope:[];
+const splitScope=s=>[...new Set(String(s||"").split(/[,，、;；\/\n]+/).map(x=>x.trim()).filter(Boolean))].slice(0,12);
+const folders=()=>[...DEF.filter(f=>f.id!=="其他"),...custom,DEF[DEF.length-1]];
+const colorOf=id=>(folders().find(f=>f.id===id)||DEF[DEF.length-1]).c;
+function toast(t,ms){const e=$("#toast");e.textContent=t;e.classList.remove("hide");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.add("hide"),ms||2400)}
+function guess(c){const s=[c.company,c.title,scopeOf(c).join(" "),c.note,c.raw].join(" ");let best="其他",n=0;
+ for(const f of custom){const ws=String(f.hint||"").split(/[、,，\s]+/).filter(w=>w.length>=2);const m=ws.filter(w=>s.includes(w)).length+(s.includes(f.id)?1:0);if(m>n){n=m;best=f.id}}
+ for(const[k,ws]of Object.entries(KW)){const m=ws.filter(w=>s.includes(w)).length;if(m>n){n=m;best=k}}return best}
+
+/* ---------- 本機資料庫（IndexedDB，存在這台裝置） ---------- */
+const DB={
+ open(){return this.p||(this.p=new Promise((ok,no)=>{const r=indexedDB.open("bizcards",1);
+  r.onupgradeneeded=()=>{const d=r.result;d.createObjectStore("cards",{keyPath:"id"});d.createObjectStore("images");d.createObjectStore("meta")};
+  r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}))},
+ async tx(store,mode,fn){const d=await this.open();return new Promise((ok,no)=>{const t=d.transaction(store,mode),s=t.objectStore(store);let out;const q=fn(s);if(q)q.onsuccess=()=>{out=q.result};t.oncomplete=()=>ok(out);t.onerror=()=>no(t.error);t.onabort=()=>no(t.error)})},
+ all(){return this.tx("cards","readonly",s=>s.getAll())},
+ put(c){return this.tx("cards","readwrite",s=>s.put(c))},
+ del(id){return Promise.all([this.tx("cards","readwrite",s=>s.delete(id)),this.tx("images","readwrite",s=>s.delete(id))])},
+ getImg(id){return this.tx("images","readonly",s=>s.get(id))},
+ putImg(id,b){return this.tx("images","readwrite",s=>s.put(b,id))},
+ getMeta(k){return this.tx("meta","readonly",s=>s.get(k))},
+ setMeta(k,v){return this.tx("meta","readwrite",s=>s.put(v,k))}
+};
+async function load(){
+ try{
+  cards=(await DB.all()).sort((a,b)=>(b.created||0)-(a.created||0));custom=(await DB.getMeta("folders"))||[];
+  // 舊版（瀏覽器 localStorage）留下的名片搬進來
+  const old=JSON.parse(localStorage.getItem("bizcards.v1")||"[]"),oldF=JSON.parse(localStorage.getItem("bizcards.folders.v1")||"[]");
+  if(old.length||oldF.length){const ids=new Set(cards.map(c=>c.id));for(const c of old)if(!ids.has(c.id)){await DB.put(c);cards.push(c)}
+   for(const f of oldF)if(!custom.some(x=>x.id===f.id))custom.push(f);await DB.setMeta("folders",custom);
+   localStorage.removeItem("bizcards.v1");localStorage.removeItem("bizcards.folders.v1");if(old.length)toast("已搬入 "+old.length+" 張舊名片")}
+ }catch(e){toast("無法開啟本機資料庫："+(e&&e.message||e),5000)}
+ render();
+ if(navigator.storage&&navigator.storage.persist){try{await navigator.storage.persist()}catch(e){}}
+}
+async function put(c){const i=cards.findIndex(x=>x.id===c.id);if(i<0)cards.unshift(c);else cards[i]=c;render();
+ try{await DB.put(c)}catch(e){toast("儲存失敗："+(e&&e.message||e),4000)}}
+async function del(id){cards=cards.filter(x=>x.id!==id);render();try{await DB.del(id)}catch(e){toast("刪除失敗")}}
+async function saveFolder(f){custom.push(f);render();try{await DB.setMeta("folders",custom)}catch(e){toast("儲存失敗")}}
+
+/* ---------- 圖片 ---------- */
+function loadImg(src){return new Promise((ok,no)=>{const u=src instanceof Blob?URL.createObjectURL(src):src,i=new Image();i.onload=()=>{ok(i)};i.onerror=no;i.src=u})}
+function shrink(img,max){const w=img.naturalWidth||img.width,h=img.naturalHeight||img.height,r=Math.min(1,max/Math.max(w,h)),cv=document.createElement("canvas");cv.width=Math.round(w*r);cv.height=Math.round(h*r);cv.getContext("2d").drawImage(img,0,0,cv.width,cv.height);return cv}
+function rotCv(cv,deg){const o=document.createElement("canvas"),s=deg%180!==0;o.width=s?cv.height:cv.width;o.height=s?cv.width:cv.height;const x=o.getContext("2d");x.translate(o.width/2,o.height/2);x.rotate(deg*Math.PI/180);x.drawImage(cv,-cv.width/2,-cv.height/2);return o}
+const toBlob=(cv,q)=>new Promise(r=>cv.toBlob(r,"image/jpeg",q));
+function gray(cv){ // 灰階＋拉對比，幫助辨識
+ const o=document.createElement("canvas");o.width=cv.width;o.height=cv.height;const x=o.getContext("2d");x.drawImage(cv,0,0);
+ const d=x.getImageData(0,0,o.width,o.height),p=d.data,hist=new Uint32Array(256);
+ for(let i=0;i<p.length;i+=4){const v=(p[i]*299+p[i+1]*587+p[i+2]*114)/1000|0;p[i]=v;hist[v]++}
+ const n=p.length/4;let lo=0,hi=255,a=0;for(;lo<255&&(a+=hist[lo])<n*.01;lo++);a=0;for(;hi>0&&(a+=hist[hi])<n*.01;hi--);
+ const k=255/Math.max(1,hi-lo);for(let i=0;i<p.length;i+=4){const v=Math.max(0,Math.min(255,(p[i]-lo)*k));p[i]=p[i+1]=p[i+2]=v}
+ x.putImageData(d,0,0);return o}
+
+/* ---------- 本機文字辨識（Tesseract，離線） ---------- */
+let ocrWorker=null,ocrReady=false;
+function loadScript(src){return new Promise((ok,no)=>{if(document.querySelector(`script[src="${src}"]`))return ok();const s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=()=>no(new Error("載入 "+src+" 失敗"));document.head.appendChild(s)})}
+function getOCR(){
+ if(!ocrWorker)ocrWorker=(async()=>{
+  await loadScript("vendor/tesseract/tesseract.min.js");
+  const base=new URL("vendor/",location.href).href;
+  const w=await Tesseract.createWorker("chi_tra+eng",1,{workerPath:base+"tesseract/worker.min.js",corePath:base+"tesseract/",langPath:base+"lang",gzip:false,cacheMethod:"none",workerBlobURL:false});
+  await w.setParameters({tessedit_pageseg_mode:"11",preserve_interword_spaces:"1"});
+  ocrReady=true;return w})().catch(e=>{ocrWorker=null;throw e});
+ return ocrWorker}
+async function ocrOnce(w,cv){const {data}=await w.recognize(cv,{},{blocks:true,text:true});
+ const lines=[];for(const b of data.blocks||[])for(const p of b.paragraphs||[])for(const l of p.lines||[])lines.push({text:l.text,h:l.bbox.y1-l.bbox.y0});
+ return{lines,conf:data.confidence||0,text:data.text||""}}
+async function localRecognize(cv){
+ const w=await getOCR();const g=gray(cv);let best=await ocrOnce(w,g),deg=0;
+ if(best.conf<55){for(const d of[90,270,180]){const r=await ocrOnce(w,rotCv(g,d));if(r.conf>best.conf+8){best=r;deg=d}}}
+ const r=parseCard(best.lines.length?best.lines:best.text);r.rotate=deg;r.conf=Math.round(best.conf);return r}
+
+/* ---------- 選用：雲端辨識（Anthropic API，用你自己的金鑰，需要網路） ---------- */
+const CLOUD="bizcards.cloud";
+const cloudCfg=()=>{try{return JSON.parse(localStorage.getItem(CLOUD)||"{}")}catch(e){return{}}};
+const useCloud=()=>{const c=cloudCfg();return !!(c.on&&c.key&&navigator.onLine)};
+const PROMPT=()=>`你是台灣營建業名片辨識助手。請讀取這張名片影像，依指定的 JSON 結構回傳。
+欄位：name 姓名, title 職稱, company 公司全名, mobile 手機, phone 市話(含分機), fax 傳真, email, website, address 地址, taxid 統一編號, line LINE ID, raw 名片上全部文字(換行分隔), scope 業務範圍(名片上列出的營業項目、服務、承攬工程，拆成2到6字的短詞，最多10個；名片沒寫就依公司名稱推一到兩個), category 行業分類, rotate 影像需順時針旋轉幾度才正(0/90/180/270)。
+找不到的欄位給空字串。若名片有中英文兩面，以中文為主。
+category 必須從下列擇一：${folders().map(f=>f.id+"（"+(f.hint||"")+"）").join("、")}。
+水電、空調、消防、弱電歸「機電」；營造廠、土木包商歸「營造」；統包與裝修公司歸「室內裝修」。無法判斷用「其他」。`;
+const SCHEMA={type:"object",additionalProperties:false,required:["name","title","company","mobile","phone","fax","email","website","address","taxid","line","raw","scope","category","rotate"],
+ properties:{name:{type:"string"},title:{type:"string"},company:{type:"string"},mobile:{type:"string"},phone:{type:"string"},fax:{type:"string"},email:{type:"string"},website:{type:"string"},address:{type:"string"},taxid:{type:"string"},line:{type:"string"},raw:{type:"string"},scope:{type:"array",items:{type:"string"}},category:{type:"string"},rotate:{type:"integer",enum:[0,90,180,270]}}};
+async function cloudRecognize(cv){
+ await loadScript("vendor/anthropic.min.js");
+ const cfg=cloudCfg();
+ const client=new Anthropic({apiKey:cfg.key,dangerouslyAllowBrowser:true});
+ const b64=(await toBlobB64(cv));
+ const res=await client.messages.create({model:"claude-opus-5-5",max_tokens:16000,output_config:{effort:"low",format:{type:"json_schema",schema:SCHEMA}},
+  messages:[{role:"user",content:[{type:"image",source:{type:"base64",media_type:"image/jpeg",data:b64}},{type:"text",text:PROMPT()}]}]});
+ if(res.stop_reason==="refusal")throw new Error("refusal");
+ const t=res.content.filter(b=>b.type==="text").map(b=>b.text).join("");
+ return JSON.parse(t)}
+async function toBlobB64(cv){const b=await toBlob(shrink(cv,1500),.85);const buf=new Uint8Array(await b.arrayBuffer());let s="";for(let i=0;i<buf.length;i+=32768)s+=String.fromCharCode.apply(null,buf.subarray(i,i+32768));return btoa(s)}
+
+/* ---------- 辨識流程 ---------- */
+async function recognizeInto(c,cv){
+ let r=null,how="local";
+ if(useCloud()){try{r=await cloudRecognize(cv);how="cloud"}catch(e){toast("雲端辨識失敗，改用本機辨識");r=null}}
+ if(!r)r=await localRecognize(cv);
+ FIELDS.forEach(([k])=>{if(k!=="note"&&r[k])c[k]=String(r[k]).trim()});
+ c.raw=String(r.raw||"");c.scope=splitScope(Array.isArray(r.scope)?r.scope.join("、"):r.scope);
+ c.category=folders().some(x=>x.id===r.category)?r.category:guess(c);
+ c.ocr=how;return r}
+async function handle(files){
+ for(const f of files){
+  const job=document.createElement("div");job.className="job";
+  let img;try{img=await loadImg(f)}catch(e){toast("無法讀取圖片");continue}
+  const big=shrink(img,2000),thumbCv=shrink(img,640);
+  job.innerHTML=`<img alt="" src="${thumbCv.toDataURL("image/jpeg",.6)}"><div class="t">${ocrReady||useCloud()?"辨識中…":"第一次啟動辨識引擎，約需 10 秒…"}<div class="bar"><i></i></div></div>`;$("#queue").prepend(job);
+  const c={id:"c"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),created:Date.now(),category:"其他",scope:[]};
+  FIELDS.forEach(([k])=>c[k]="");
+  let ok=false,r={};
+  try{r=await recognizeInto(c,big);ok=true}catch(e){console.error(e);toast("自動辨識失敗，請手動填寫")}
+  const deg=[90,180,270].includes(+r.rotate)?+r.rotate:0;
+  c.thumb=(deg?rotCv(thumbCv,deg):thumbCv).toDataURL("image/jpeg",.62);
+  try{await DB.putImg(c.id,await toBlob(deg?rotCv(shrink(img,1600),deg):shrink(img,1600),.8))}catch(e){}
+  job.remove();await put(c);
+  if(!ok||!c.name||files.length===1)openCard(c.id,!c.name);else toast(`${c.name||"名片"} → ${c.category}`);
+ }
+}
+for(const id of["#camIn","#libIn"])$(id).addEventListener("change",e=>{const fs=[...e.target.files];e.target.value="";if(fs.length)handle(fs)});
+
+/* ---------- 畫面 ---------- */
+const statText=()=>`${cards.length} 張名片 · ${new Set(cards.map(c=>c.category)).size} 類 · 存在這台裝置`;
+function matches(c,q){if(!q)return true;q=q.toLowerCase();return FIELDS.some(([k])=>String(c[k]||"").toLowerCase().includes(q))||scopeOf(c).some(t=>t.toLowerCase().includes(q))||String(c.raw||"").toLowerCase().includes(q)}
+const chips=c=>scopeOf(c).map(t=>`<span class="chip" data-tag="${esc(t)}">${esc(t)}</span>`).join("");
+const safeImg=t=>t&&String(t).startsWith("data:image/")?t:"";
+function render(){
+ const q=$("#q").value.trim();
+ $("#stat").textContent=statText();
+ const top={};cards.filter(c=>!cur||c.category===cur).forEach(c=>scopeOf(c).forEach(t=>top[t]=(top[t]||0)+1));
+ const tops=Object.entries(top).sort((a,b)=>b[1]-a[1]).slice(0,14);
+ $("#scopes").innerHTML=tops.length?`<span class="lab">業務範圍</span>`+tops.map(([t,n])=>`<button class="chip${q===t?" on":""}" data-tag="${esc(t)}">${esc(t)} ${n}</button>`).join(""):"";
+ const cnt={};cards.forEach(c=>cnt[c.category]=(cnt[c.category]||0)+1);
+ $("#folders").innerHTML=folders().map(f=>`<button class="fold${cur===f.id?" on":""}" style="--c:${esc(f.c)}" data-f="${esc(f.id)}"><b>${esc(f.id)}</b><span class="n">${cnt[f.id]||0}</span><span class="hint">${esc(f.hint||"")}</span></button>`).join("");
+ const vis=cards.filter(c=>(!cur||c.category===cur)&&matches(c,q));
+ $("#listTitle").textContent=(cur||"全部名片")+(q?`：「${q}」`:"")+` (${vis.length})`;
+ $("#clearF").classList.toggle("hide",!cur);
+ $("#list").innerHTML=vis.length?vis.map(c=>`<button class="row" style="--c:${esc(colorOf(c.category))}" data-id="${esc(c.id)}"><span class="th" style="background-image:url('${safeImg(c.thumb)}')">${c.thumb?"":"無影像"}</span><span><div class="nm">${esc(c.name||"（未填姓名）")} <span style="font-weight:400;font-size:14px;color:var(--mut)">${esc(c.title)}</span></div><div class="co">${esc(c.company||"—")}</div><div class="tag">${esc(c.category)} · ${esc(c.mobile||c.phone||"")}</div>${scopeOf(c).length?`<div class="chips">${chips(c)}</div>`:""}</span></button>`).join("")
+  :`<div class="empty">${cards.length?"沒有符合的名片":"還沒有名片。按上方「拍名片掃描」開始，<br>每張會自動歸到對應的行業資料夾。"}</div>`;
+}
+$("#folders").addEventListener("click",e=>{const b=e.target.closest("[data-f]");if(!b)return;cur=cur===b.dataset.f?null:b.dataset.f;render();$("#listTitle").scrollIntoView({behavior:"smooth",block:"start"})});
+$("#clearF").addEventListener("click",()=>{cur=null;render()});
+$("#q").addEventListener("input",render);
+const byTag=t=>{const q=$("#q");q.value=q.value===t?"":t;render()};
+$("#list").addEventListener("click",e=>{const t=e.target.closest("[data-tag]");if(t){byTag(t.dataset.tag);return}const b=e.target.closest("[data-id]");if(b)openCard(b.dataset.id)});
+$("#scopes").addEventListener("click",e=>{const t=e.target.closest("[data-tag]");if(t)byTag(t.dataset.tag)});
+
+/* ---------- 名片詳情 ---------- */
+function sheet(html){$("#sheetHost").innerHTML=`<div class="sheet-bg"><div class="sheet" role="dialog" aria-modal="true"><div class="grab"></div>${html}</div></div>`;const bg=$("#sheetHost .sheet-bg");bg.addEventListener("click",e=>{if(e.target===bg)close()});return bg}
+function close(){$("#sheetHost").innerHTML=""}
+document.addEventListener("keydown",e=>{if(e.key==="Escape")close()});
+const digits=s=>String(s||"").replace(/[^\d+]/g,"");
+function openCard(id,editing){
+ const c=cards.find(x=>x.id===id);if(!c)return;
+ const dup=cards.find(x=>x.id!==c.id&&((c.mobile&&digits(x.mobile)===digits(c.mobile))||(c.email&&x.email===c.email)));
+ const tel=digits(c.mobile||c.phone);
+ const bg=sheet(`${c.thumb?`<img class="big" alt="名片影像" src="${safeImg(c.thumb)}">`:""}
+ ${dup?`<div class="dup">可能重複：已有「${esc(dup.name)}・${esc(dup.company)}」</div>`:""}
+ <h3>${esc(c.name||"新名片")}</h3><div style="color:var(--mut)">${esc([c.title,c.company].filter(Boolean).join("・"))}</div>
+ ${scopeOf(c).length?`<div class="chips" style="margin-top:8px">${chips(c)}</div>`:""}
+ <div class="acts">${tel?`<a href="tel:${esc(tel)}">撥打 ${esc(c.mobile||c.phone)}</a>`:""}${c.email?`<a href="mailto:${esc(c.email)}">${esc(c.email)}</a>`:""}${/^https:\/\//.test(c.website)?`<a href="${esc(c.website)}" target="_blank" rel="noopener">網站</a>`:""}<button id="cp">分享（複製文字傳 LINE）</button><button id="vc">複製 vCard</button></div>
+ <div class="acts"><button id="rot">↻ 轉 90° 重新辨識</button><button id="re">重新辨識</button></div>
+ ${c.raw?`<details><summary>辨識到的原始文字（可對照修正）</summary><div class="raw">${esc(c.raw)}</div></details>`:""}
+ <form id="ef">
+ <label class="fld"><span>資料夾</span><select name="category">${folders().map(f=>`<option ${f.id===c.category?"selected":""}>${esc(f.id)}</option>`).join("")}</select></label>
+ <div class="two">${FIELDS.slice(0,10).map(([k,l])=>`<label class="fld"><span>${l}</span><input name="${k}" value="${esc(c[k])}" ${["mobile","phone","fax"].includes(k)?'inputmode="tel"':k==="email"?'inputmode="email"':""}></label>`).join("")}</div>
+ <label class="fld"><span>業務範圍（用、或逗號分隔）</span><input name="scope" value="${esc(scopeOf(c).join("、"))}" placeholder="例如：水電工程、消防設備、弱電"></label>
+ <label class="fld"><span>LINE ID</span><input name="line" value="${esc(c.line)}"></label>
+ <label class="fld"><span>備註</span><textarea name="note" rows="2">${esc(c.note)}</textarea></label>
+ <div class="acts"><button class="pri" type="submit">儲存</button><button type="button" id="cl">關閉</button><button type="button" class="dng" id="dl">刪除</button></div>
+ </form>`);
+ const f=bg.querySelector("#ef");
+ f.addEventListener("submit",e=>{e.preventDefault();const n={...c};for(const[k,v]of new FormData(f))n[k]=String(v).trim();n.scope=splitScope(n.scope);if(n.category===c.category&&n.company!==c.company&&n.category==="其他")n.category=guess(n);put(n);close();toast("已儲存到「"+n.category+"」")});
+ bg.querySelector("#cl").onclick=close;
+ let armed=false;bg.querySelector("#dl").onclick=e=>{if(!armed){armed=true;e.target.textContent="再按一次確認刪除";return}del(c.id);close();toast("已刪除")};
+ bg.querySelector("#cp").onclick=()=>copy(shareText(c));
+ bg.querySelector("#vc").onclick=()=>copy(vcard(c));
+ bg.querySelector("#rot").onclick=()=>redo(c,90);
+ bg.querySelector("#re").onclick=()=>redo(c,0);
+ if(editing)setTimeout(()=>f.querySelector('[name=name]').focus(),250);
+}
+async function redo(c,deg){
+ let blob=null;try{blob=await DB.getImg(c.id)}catch(e){}
+ let img;try{img=await loadImg(blob||c.thumb)}catch(e){toast("找不到這張名片的影像");return}
+ let cv=shrink(img,2000);if(deg)cv=rotCv(cv,deg);
+ close();toast("重新辨識中…",20000);
+ const n={...c,note:c.note};
+ try{const r=await recognizeInto(n,cv);const d2=[90,180,270].includes(+r.rotate)?+r.rotate:0;if(d2)cv=rotCv(cv,d2);
+  if(deg||d2){n.thumb=shrink(cv,640).toDataURL("image/jpeg",.62);try{await DB.putImg(c.id,await toBlob(shrink(cv,1600),.8))}catch(e){}}
+  await put(n);toast("已重新辨識");openCard(n.id)}catch(e){console.error(e);toast("辨識失敗")}}
+function shareText(c){return["【名片】"+[c.name,c.title].filter(Boolean).join(" "),c.company,scopeOf(c).length&&"業務範圍："+scopeOf(c).join("、"),...FIELDS.slice(3,11).filter(([k])=>c[k]).map(([k,l])=>l+"："+c[k]),"分類："+c.category].filter(Boolean).join("\n")}
+function vcard(c){return["BEGIN:VCARD","VERSION:3.0","FN:"+c.name,"ORG:"+c.company,"TITLE:"+c.title,c.mobile&&"TEL;TYPE=CELL:"+c.mobile,c.phone&&"TEL;TYPE=WORK:"+c.phone,c.fax&&"TEL;TYPE=FAX:"+c.fax,c.email&&"EMAIL:"+c.email,c.address&&"ADR;TYPE=WORK:;;"+c.address,c.website&&"URL:"+c.website,"NOTE:"+["分類 "+c.category,scopeOf(c).length&&"業務範圍 "+scopeOf(c).join("、"),c.taxid&&"統編 "+c.taxid,c.note].filter(Boolean).join(" / "),"END:VCARD"].filter(Boolean).join("\n")}
+async function copy(t){try{await navigator.clipboard.writeText(t);toast("已複製")}catch(e){sheet(`<h3>手動複製</h3><textarea style="width:100%;min-height:240px;font-size:14px" readonly>${esc(t)}</textarea>`).querySelector("textarea").select()}}
+const csvCell=v=>'"'+String(v??"").replace(/"/g,'""')+'"';
+
+/* ---------- 存檔（下載或分享） ---------- */
+async function saveFile(name,blob){
+ const file=new File([blob],name,{type:blob.type});
+ const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
+ if(standalone&&navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:name});return true}catch(e){if(e&&e.name==="AbortError")return false}}
+ const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);return true}
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+async function xlsx(){
+ if(!cards.length){toast("還沒有名片可以下載");return}
+ toast("正在產生 Excel…");
+ try{await loadScript("vendor/xlsx.full.min.js")}catch(e){toast("載入 Excel 元件失敗");return}
+ const head=["分類","姓名","職稱","公司","業務範圍","手機","電話","傳真","Email","網站","地址","統一編號","LINE ID","備註","建立日期"];
+ const row=c=>{const d=new Date(c.created||0);return[c.category,c.name,c.title,c.company,scopeOf(c).join("、"),c.mobile,c.phone,c.fax,c.email,c.website,c.address,c.taxid,c.line,c.note,c.created?d.getFullYear()+"/"+(d.getMonth()+1)+"/"+d.getDate():""].map(v=>String(v??""))};
+ const widths=[10,10,12,24,28,14,16,14,24,22,32,10,12,20,11].map(w=>({wch:w}));
+ const mk=list=>{const ws=XLSX.utils.aoa_to_sheet([head,...list.map(row)]);ws["!cols"]=widths;ws["!autofilter"]={ref:XLSX.utils.encode_range({s:{r:0,c:0},e:{r:list.length,c:head.length-1}})};return ws};
+ const wb=XLSX.utils.book_new(),order=folders().map(f=>f.id);
+ const all=[...cards].sort((a,b)=>(order.indexOf(a.category)-order.indexOf(b.category))||String(a.company).localeCompare(String(b.company),"zh-Hant"));
+ XLSX.utils.book_append_sheet(wb,mk(all),"全部名片");
+ const used=new Set(["全部名片"]);
+ for(const f of folders()){const l=all.filter(c=>c.category===f.id);if(!l.length)continue;let n=f.id.replace(/[\\\/?*\[\]:]/g,"").slice(0,31)||"資料夾";while(used.has(n))n=n.slice(0,28)+"_"+used.size;used.add(n);XLSX.utils.book_append_sheet(wb,mk(l),n)}
+ const buf=XLSX.write(wb,{bookType:"xlsx",type:"array"});
+ if(await saveFile("工程名片夾_"+today()+".xlsx",new Blob([buf],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"})))toast("Excel 已產生")}
+$("#xlsBtn").addEventListener("click",xlsx);
+async function backup(){
+ const data={app:"工程名片夾",version:1,exported:new Date().toISOString(),folders:custom,cards};
+ if(await saveFile("名片夾備份_"+today()+".json",new Blob([JSON.stringify(data)],{type:"application/json"})))toast("備份檔已產生，請存到雲端硬碟或傳給自己")}
+async function restore(file){
+ try{const d=JSON.parse(await file.text());if(!d||!Array.isArray(d.cards))throw 0;
+  const ids=new Set(cards.map(c=>c.id));let n=0;
+  for(const c of d.cards){if(!c||!c.id||ids.has(c.id))continue;await DB.put(c);cards.push(c);n++}
+  for(const f of d.folders||[])if(f&&f.id&&!folders().some(x=>x.id===f.id))custom.push(f);await DB.setMeta("folders",custom);
+  cards.sort((a,b)=>(b.created||0)-(a.created||0));render();toast(`已匯入 ${n} 張名片（重複的略過）`)}
+ catch(e){toast("這不是名片夾的備份檔")}}
+
+function parseCSV(t){const rows=[];let row=[],v="",q=false;t=String(t||"").replace(/^\uFEFF/,"");
+ for(let i=0;i<t.length;i++){const ch=t[i];
+  if(q){if(ch==='"'){if(t[i+1]==='"'){v+='"';i++}else q=false}else v+=ch}
+  else if(ch==='"')q=true;else if(ch===","||ch==="\t"){row.push(v);v=""}else if(ch==="\n"||ch==="\r"){if(ch==="\r"&&t[i+1]==="\n")i++;row.push(v);rows.push(row);row=[];v=""}else v+=ch}
+ if(v||row.length){row.push(v);rows.push(row)}return rows.filter(r=>r.some(x=>x.trim()))}
+function csvImport(){
+ const bg=sheet(`<h3>貼上 CSV 匯入</h3><p class="note">在線上版按「更多功能 → 複製全部名片為 CSV」，回到這裡貼上。也可以貼從 Excel 複製的表格（第一列要是欄位名稱：分類、姓名、公司、手機…）。</p><textarea id="csvT" style="width:100%;min-height:200px;font-size:14px;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:8px"></textarea><div class="acts"><button class="pri" id="csvGo">匯入</button></div>`);
+ bg.querySelector("#csvGo").onclick=async()=>{
+  const rows=parseCSV(bg.querySelector("#csvT").value);if(rows.length<2){toast("沒有讀到資料");return}
+  const head=rows[0].map(h=>h.trim()),lab=Object.fromEntries(FIELDS.map(([k,l])=>[l,k]));lab["分類"]="category";lab["業務範圍"]="scope";lab["LINE"]="line";
+  const idx=head.map(h=>lab[h]||null);if(!idx.includes("name")&&!idx.includes("company")){toast("第一列找不到「姓名」或「公司」欄位");return}
+  let n=0;const keyOf=c=>(c.name+"|"+c.company+"|"+digits(c.mobile||c.phone)).toLowerCase();const have=new Set(cards.map(keyOf));
+  for(const r of rows.slice(1)){const c={id:"c"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),created:Date.now()-n,category:"其他",scope:[]};FIELDS.forEach(([k])=>c[k]="");
+   idx.forEach((k,i)=>{if(!k)return;const v=String(r[i]??"").trim();if(k==="scope")c.scope=splitScope(v);else c[k]=v});
+   if(!c.name&&!c.company)continue;if(!folders().some(f=>f.id===c.category))c.category=guess(c);if(have.has(keyOf(c)))continue;have.add(keyOf(c));
+   await DB.put(c);cards.push(c);n++}
+  cards.sort((a,b)=>(b.created||0)-(a.created||0));close();render();toast(`已匯入 ${n} 張名片（重複的略過）`)};
+}
+
+/* ---------- 新資料夾、更多功能、設定 ---------- */
+$("#addFolder").addEventListener("click",()=>{
+ const bg=sheet(`<h3>新增資料夾</h3><form id="nf"><label class="fld"><span>名稱</span><input name="id" required maxlength="12" placeholder="例如：鐵件、景觀、監造"></label><label class="fld"><span>關鍵字（用、分隔，名片上出現就自動歸到這裡）</span><input name="hint" maxlength="40" placeholder="例如：鐵件、不鏽鋼、欄杆"></label><label class="fld"><span>顏色</span><input name="c" type="color" value="#2f7d4f"></label><div class="acts"><button class="pri">建立</button></div></form>`);
+ bg.querySelector("#nf").addEventListener("submit",e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target));d.id=d.id.trim();if(!d.id||folders().some(f=>f.id===d.id)){toast("名稱重複或空白");return}saveFolder(d);close();toast("已新增「"+d.id+"」")});
+});
+$("#moreBtn").addEventListener("click",()=>{
+ const cfg=cloudCfg();
+ const bg=sheet(`<h3>更多功能</h3><div class="menu">
+ <button id="m0">下載 Excel（全部名片，每個資料夾一張工作表）</button>
+ <button id="m4">備份全部名片（存成一個檔案）</button>
+ <label class="mbtn">從備份檔還原／匯入另一台的名片<input type="file" id="m5" accept=".json,application/json"></label>
+ <button id="m7">貼上 CSV 匯入（從線上版搬名片過來）</button>
+ <button id="m1">複製全部名片為 CSV（可貼到試算表）</button>
+ <button id="m2">複製目前資料夾的 vCard（可匯入通訊錄）</button>
+ <button id="m3">重新分類「其他」資料夾的名片</button>
+ <button id="m6">辨識設定</button></div>
+ <p class="note" style="margin-top:14px">名片只存在這台裝置，不會上傳。換手機或刪掉 App 前，請先「備份」，再到新裝置「還原」。<br>離線辨識：<span id="offst">${ocrReady?'<b class="ok">已就緒</b>':"準備中…"}</span>${cfg.on&&cfg.key?"　雲端辨識：開啟（有網路時使用）":""}</p>`);
+ bg.querySelector("#m0").onclick=()=>{close();xlsx()};
+ bg.querySelector("#m4").onclick=()=>{close();backup()};
+ bg.querySelector("#m5").onchange=e=>{const f=e.target.files[0];close();if(f)restore(f)};
+ bg.querySelector("#m1").onclick=()=>copy([["分類","業務範圍",...FIELDS.map(f=>f[1])].map(csvCell).join(","),...cards.map(c=>[c.category,scopeOf(c).join("、"),...FIELDS.map(([k])=>c[k])].map(csvCell).join(","))].join("\n"));
+ bg.querySelector("#m2").onclick=()=>copy(cards.filter(c=>!cur||c.category===cur).map(vcard).join("\n"));
+ bg.querySelector("#m3").onclick=()=>{let n=0;cards.filter(c=>c.category==="其他").forEach(c=>{const g=guess(c);if(g!=="其他"){put({...c,category:g});n++}});close();toast(n?`已移動 ${n} 張`:"沒有可自動判斷的名片")};
+ bg.querySelector("#m6").onclick=settings;
+ bg.querySelector("#m7").onclick=csvImport;
+});
+function settings(){
+ const cfg=cloudCfg();
+ const bg=sheet(`<h3>辨識設定</h3>
+ <p class="note">預設用手機本身辨識文字，完全不用網路、不花錢，但字小、花體、反光或直式名片容易有錯字，存檔前請檢查。</p>
+ <p class="note">想要更準，可另外開啟「雲端辨識」：有網路時把名片照片傳給 Anthropic 的 Claude 辨識，費用由你的 API 金鑰帳戶支付（每張大約新台幣 1～2 元）；沒網路時自動改回本機辨識。金鑰只存在這台裝置。</p>
+ <form id="sf"><label class="fld" style="display:flex;align-items:center;gap:10px;grid-template-columns:none"><input type="checkbox" name="on" style="width:auto;min-height:auto" ${cfg.on||!cfg.key?"checked":""}><span style="font-size:16px;color:var(--ink)">有網路時使用雲端辨識</span></label>
+ <label class="fld"><span>Anthropic API 金鑰（sk-ant-…）</span><input name="key" type="password" autocomplete="off" value="${esc(cfg.key||"")}"></label>
+ <div class="acts"><button class="pri">儲存</button><button type="button" id="clr">清除金鑰</button></div></form>`);
+ bg.querySelector("#sf").addEventListener("submit",e=>{e.preventDefault();const d=new FormData(e.target);const key=String(d.get("key")||"").trim();localStorage.setItem(CLOUD,JSON.stringify({on:!!d.get("on")&&!!key,key}));close();toast(d.get("on")&&key?"雲端辨識已開啟，正在確認金鑰…":"使用本機辨識");if(d.get("on")&&key)checkKey(key)});
+ bg.querySelector("#clr").onclick=()=>{localStorage.removeItem(CLOUD);close();toast("已清除金鑰，使用本機辨識")};
+}
+
+async function checkKey(key){
+ try{await loadScript("vendor/anthropic.min.js");const client=new Anthropic({apiKey:key,dangerouslyAllowBrowser:true});
+  await client.models.retrieve("claude-opus-5-5");toast("金鑰可以用，之後有網路時用 Claude 辨識")}
+ catch(e){const st=e&&e.status;toast(st===401||st===403?"金鑰無效，請檢查是否貼完整":(!navigator.onLine?"目前沒有網路，有網路時再確認":"暫時無法確認金鑰，掃描時會再試"))}}
+
+/* ---------- 啟動 ---------- */
+load();
+if("serviceWorker" in navigator&&location.protocol!=="file:"){navigator.serviceWorker.register("sw.js").catch(()=>{})}
+// 背景先把辨識引擎準備好，之後離線也能用
+setTimeout(()=>{getOCR().then(()=>{const s=$("#offst");if(s)s.innerHTML='<b class="ok">已就緒</b>'}).catch(e=>console.warn("OCR 預載失敗",e))},1500);
+window.__app={parseCard,guess,get cards(){return cards},handle,getOCR};
+}
+</script>
+</body>
+</html>

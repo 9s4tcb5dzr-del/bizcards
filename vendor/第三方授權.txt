@@ -1,0 +1,7 @@
+本 App 內含以下開放原始碼元件，均可免費使用與散布：
+- tesseract.js 7.0.0（Apache License 2.0）— 文字辨識引擎的網頁版
+- tesseract.js-core 7.x（Apache License 2.0）— Tesseract OCR 的 WebAssembly 版本
+- Tesseract 語言資料 chi_tra、eng（4.0.0_best_int，Apache License 2.0）
+- SheetJS Community Edition 0.18.5（Apache License 2.0）— 產生 Excel
+- Anthropic TypeScript SDK 1.20.0（MIT License）— 只在你開啟「雲端辨識」時載入
+授權全文見 tesseract/ 資料夾內的 LICENSE 檔，以及各專案官網。
