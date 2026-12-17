@@ -1,5 +1,5 @@
 /* 工程名片夾 service worker：把整個 App 存在手機裡，離線也能開 */
-const VER="bizcards-v6";
+const VER="bizcards-v7";
 const CORE=["./","index.html","parse.js","manifest.webmanifest","icons/icon-192.png","icons/icon-512.png","icons/apple-touch-icon.png",
  "vendor/tesseract/tesseract.min.js","vendor/tesseract/worker.min.js","vendor/lang/chi_tra.traineddata","vendor/lang/eng.traineddata","vendor/xlsx.full.min.js"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(VER).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});

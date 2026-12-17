@@ -106,6 +106,20 @@ h1{font-size:34px;line-height:1.05;margin:0;font-weight:900;letter-spacing:.02em
 .sides img.big{margin-bottom:2px}
 .acts .pri{background:var(--acc);color:#fff;border-color:var(--acc);font-weight:700}
 .acts .dng{color:#c62828}
+.camui{position:fixed;inset:0;z-index:25;background:#000;color:#fff;touch-action:none}
+.camui video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.camui .frame{position:absolute;border:2px solid rgb(255 255 255/.9);border-radius:10px;box-shadow:0 0 0 200vmax rgb(0 0 0/.55);pointer-events:none}
+.camui .frame i{position:absolute;width:26px;height:26px;border:4px solid var(--acc)}
+.camui .frame i:nth-child(1){left:-4px;top:-4px;border-right:0;border-bottom:0;border-radius:10px 0 0 0}
+.camui .frame i:nth-child(2){right:-4px;top:-4px;border-left:0;border-bottom:0;border-radius:0 10px 0 0}
+.camui .frame i:nth-child(3){left:-4px;bottom:-4px;border-right:0;border-top:0;border-radius:0 0 0 10px}
+.camui .frame i:nth-child(4){right:-4px;bottom:-4px;border-left:0;border-top:0;border-radius:0 0 10px 0}
+.camui .tip{position:absolute;left:0;right:0;top:calc(14px + env(safe-area-inset-top));text-align:center;font-size:16px;font-weight:700;text-shadow:0 1px 3px #000;padding:0 70px}
+.camui .bar{position:absolute;left:0;right:0;bottom:calc(18px + env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:space-around}
+.camui .bar button{color:#fff;font-size:15px;min-width:76px;min-height:48px;border-radius:24px;background:rgb(255 255 255/.16)}
+.camui .shot{width:76px;height:76px;border-radius:50%;background:#fff!important;border:5px solid rgb(255 255 255/.45);background-clip:padding-box!important;min-width:0!important}
+.camui .shot:active{transform:scale(.93)}
+.camui .flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .25s}
 .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:24px;z-index:30;font-size:15px;max-width:90vw}
 .menu{display:grid;gap:8px}
 .menu button,.menu label.mbtn{display:flex;align-items:center;background:var(--card);border:1px solid var(--line);text-align:left;padding:0 16px;min-height:52px;border-radius:12px;cursor:pointer}
@@ -142,6 +156,7 @@ details summary{cursor:pointer;color:var(--mut);font-size:14px;margin-bottom:8px
 <button class="more hide" id="loadMore" type="button">顯示更多</button>
 </div>
 <div id="sheetHost"></div>
+<div id="camHost"></div>
 <div id="toast" class="toast hide" role="status"></div>
 
 <script src="parse.js"></script>
@@ -316,6 +331,44 @@ $("#txtBtn").addEventListener("click",()=>textSheet("用 iPhone 文字新增名�
  const c=newCard();fromText(c,t);await put(c);openCard(c.id,!c.name)}));
 $("#manualBtn").addEventListener("click",()=>openCard(null,true,newCard()));
 for(const id of["#camIn","#libIn"])$(id).addEventListener("change",e=>{const fs=[...e.target.files];e.target.value="";if(fs.length)handle(fs)});
+/* ---------- App 內相機：名片框對準，只留框內的名片 ---------- */
+const CARD_R=90/54; // 標準名片 9 × 5.4 公分
+let camFail=false;
+const hasCam=()=>!camFail&&!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)&&location.protocol!=="file:";
+const camFallback=()=>{camFail=true;toast("無法開啟 App 內相機（可能沒允許使用相機），再按一次會改用 iPhone 相機",5000)};
+async function openCamera(onShot,title){
+ let vert=localStorage.getItem("bizcards.camVert")==="1",stream=null,done=false;
+ $("#camHost").innerHTML=`<div class="camui" role="dialog" aria-label="拍名片"><video playsinline autoplay muted></video><div class="frame"><i></i><i></i><i></i><i></i></div><div class="flash"></div>
+ <div class="tip">${esc(title||"把名片對準框線，邊緣貼齊再拍")}</div>
+ <div class="bar"><button type="button" id="camX">取消</button><button type="button" class="shot" id="camShot" aria-label="拍照"></button><button type="button" id="camTurn">${vert?"橫式名片":"直式名片"}</button></div></div>`;
+ const ui=$("#camHost .camui"),v=ui.querySelector("video"),fr=ui.querySelector(".frame");
+ const place=()=>{const W=ui.clientWidth,H=ui.clientHeight,top=64,bot=130,aw=W*.92,ah=Math.max(120,H-top-bot)*.92;
+  let w,h;if(!vert){w=Math.min(aw,ah*CARD_R);h=w/CARD_R}else{h=Math.min(ah,aw*CARD_R);w=h/CARD_R}
+  fr.style.width=w+"px";fr.style.height=h+"px";fr.style.left=(W-w)/2+"px";fr.style.top=(top+(H-top-bot-h)/2)+"px"};
+ const stop=()=>{done=true;if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;removeEventListener("resize",place);$("#camHost").innerHTML=""};
+ place();addEventListener("resize",place);
+ ui.querySelector("#camX").onclick=stop;
+ ui.querySelector("#camTurn").onclick=e=>{vert=!vert;localStorage.setItem("bizcards.camVert",vert?"1":"0");e.target.textContent=vert?"橫式名片":"直式名片";place()};
+ ui.querySelector("#camShot").onclick=async()=>{
+  if(!v.videoWidth){toast("相機還沒準備好");return}
+  const vb=v.getBoundingClientRect(),fb=fr.getBoundingClientRect(),vw=v.videoWidth,vh=v.videoHeight;
+  const sc=Math.max(vb.width/vw,vb.height/vh),ox=vb.left+(vb.width-vw*sc)/2,oy=vb.top+(vb.height-vh*sc)/2;
+  let sx=(fb.left+2-ox)/sc,sy=(fb.top+2-oy)/sc,sw=(fb.width-4)/sc,sh=(fb.height-4)/sc;
+  sx=Math.max(0,sx);sy=Math.max(0,sy);sw=Math.min(vw-sx,sw);sh=Math.min(vh-sy,sh);
+  const cv=document.createElement("canvas");cv.width=Math.round(sw);cv.height=Math.round(sh);
+  cv.getContext("2d").drawImage(v,sx,sy,sw,sh,0,0,cv.width,cv.height);
+  const fl=ui.querySelector(".flash");fl.style.opacity=".8";setTimeout(()=>fl.style.opacity="0",120);
+  const blob=await toBlob(cv,.92);freeCv(cv);
+  stop();onShot(blob)};
+ try{
+  stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:"environment"},width:{ideal:4032},height:{ideal:3024}}});
+  if(done){stream.getTracks().forEach(t=>t.stop());return}
+  v.srcObject=stream;await v.play().catch(()=>{});
+ }catch(e){stop();return false}
+ return true}
+// 拍名片：有 App 內相機就用名片框；不行就用原本的系統相機
+$(".scan .cam").addEventListener("click",e=>{if(e.target.id==="camIn"||!hasCam())return;e.preventDefault();
+ openCamera(b=>handle([b])).then(ok=>{if(ok===false)camFallback()})});
 
 /* ---------- 畫面 ---------- */
 const statText=()=>`${cards.length} 張名片 · ${new Set(cards.map(c=>c.category)).size} 類 · 存在這支手機`;
@@ -397,6 +450,8 @@ function openCard(id,editing,draft){
  on("#mg",()=>mergeInto(dup,c));
  on("#od",()=>openCard(dup.id));
  for(const s of["#bkCam","#bkLib"]){const el=bg.querySelector(s);if(el)el.onchange=e=>{const fl=e.target.files[0];e.target.value="";if(fl)addBack(c,fl,0)}}
+ {const lb=bg.querySelector("#bkCam");if(lb)lb.parentElement.addEventListener("click",e=>{if(e.target===lb||!hasCam())return;e.preventDefault();
+  openCamera(b=>addBack(c,b,0),"把名片背面對準框線再拍").then(ok=>{if(ok===false)camFallback()})})}
  on("#bkTxt",()=>textSheet("貼上背面的文字",async t=>{const r=newCard();fromText(r,t);const n=mergeBack({...c},r,t);await put(n);toast(backMsg(c,n));openCard(n.id)}));
  on("#bkRot",async()=>{let b=null;try{b=await DB.getImg(c.id+"_b")}catch(e){}try{addBack(c,b||c.thumbB,90)}catch(e){toast("找不到背面影像")}});
  let armB=false;on("#bkDel",async e=>{if(!armB){armB=true;e.target.textContent="再按一次刪除背面";return}const n={...c};delete n.thumbB;n.raw=String(n.raw||"").split("\n--- 背面 ---\n")[0];await put(n);try{await DB.delImg(c.id+"_b")}catch(err){}toast("已刪除背面照片");openCard(n.id)});
