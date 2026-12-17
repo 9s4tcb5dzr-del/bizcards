@@ -99,6 +99,11 @@ h1{font-size:34px;line-height:1.05;margin:0;font-weight:900;letter-spacing:.02em
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px}
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
 .acts a,.acts button{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:12px;background:var(--card);border:1px solid var(--line);text-decoration:none;color:var(--ink);font-size:15px}
+.acts label{position:relative;display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:12px;background:var(--card);border:1px solid var(--line);color:var(--ink);font-size:15px;cursor:pointer}
+.acts label input{position:absolute;opacity:0;width:1px;height:1px}
+.sides{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.sides figure{margin:0}.sides figcaption{font-size:12px;color:var(--mut);text-align:center}
+.sides img.big{margin-bottom:2px}
 .acts .pri{background:var(--acc);color:#fff;border-color:var(--acc);font-weight:700}
 .acts .dng{color:#c62828}
 .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:24px;z-index:30;font-size:15px;max-width:90vw}
@@ -176,7 +181,8 @@ const DB={
  async tx(store,mode,fn){const d=await this.open();return new Promise((ok,no)=>{const t=d.transaction(store,mode),s=t.objectStore(store);let out;const q=fn(s);if(q)q.onsuccess=()=>{out=q.result};t.oncomplete=()=>ok(out);t.onerror=()=>no(t.error);t.onabort=()=>no(t.error)})},
  all(){return this.tx("cards","readonly",s=>s.getAll())},
  put(c){return this.tx("cards","readwrite",s=>s.put(c))},
- del(id){return Promise.all([this.tx("cards","readwrite",s=>s.delete(id)),this.tx("images","readwrite",s=>s.delete(id))])},
+ del(id){return Promise.all([this.tx("cards","readwrite",s=>s.delete(id)),this.tx("images","readwrite",s=>s.delete(id)),this.tx("images","readwrite",s=>s.delete(id+"_b"))])},
+ delImg(id){return this.tx("images","readwrite",s=>s.delete(id))},
  getImg(id){return this.tx("images","readonly",s=>s.get(id))},
  putImg(id,b){return this.tx("images","readwrite",s=>s.put(b,id))},
  getMeta(k){return this.tx("meta","readonly",s=>s.get(k))},
@@ -264,7 +270,7 @@ async function recognizeInto(c,cv){
  if(useCloud()){try{r=await cloudRecognize(cv);how="cloud"}catch(e){toast("雲端辨識失敗，改用本機辨識");r=null}}
  if(!r)r=await localRecognize(cv);
  FIELDS.forEach(([k])=>{if(k!=="note"&&r[k])c[k]=String(r[k]).trim()});
- c.raw=String(r.raw||"");c.scope=splitScope(Array.isArray(r.scope)?r.scope.join("、"):r.scope);
+ c.raw=withBack(c.raw,r.raw);c.scope=splitScope(Array.isArray(r.scope)?r.scope.join("、"):r.scope);
  c.category=folders().some(x=>x.id===r.category)?r.category:guess(c);
  c.ocr=how;return r}
 async function handle(files){
@@ -303,7 +309,7 @@ function fromText(c,t,keepCat){
  const r=parseCard(t),oldCo=c.company;
  FIELDS.forEach(([k])=>{if(k!=="note"&&r[k])c[k]=String(r[k]).trim()});
  if(Array.isArray(r.scope)&&r.scope.length)c.scope=splitScope(r.scope.join("、"));else if(c.company!==oldCo)c.scope=[];
- c.raw=t;c.ocr="ios";
+ c.raw=withBack(c.raw,t);c.ocr="ios";
  if(!keepCat||!c.category||c.category==="其他"||c.company!==oldCo)c.category=guess(c);
  return c}
 $("#txtBtn").addEventListener("click",()=>textSheet("用 iPhone 文字新增名片",async t=>{
@@ -360,12 +366,13 @@ function openCard(id,editing,draft){
  const c=draft||cards.find(x=>x.id===id);if(!c)return;
  const dup=draft?null:findDup(c);
  const tm=telHref(c.mobile),tp=telHref(c.phone),web=safeUrl(c.website);
- const bg=sheet(`${c.thumb?`<img class="big" alt="名片影像" src="${safeImg(c.thumb)}">`:""}
+ const bg=sheet(`${c.thumbB?`<div class="sides"><figure>${c.thumb?`<img class="big" alt="名片正面" src="${safeImg(c.thumb)}">`:`<div class="empty" style="padding:18px 4px">沒有正面照片</div>`}<figcaption>正面</figcaption></figure><figure><img class="big" alt="名片背面" src="${safeImg(c.thumbB)}"><figcaption>背面</figcaption></figure></div>`:c.thumb?`<img class="big" alt="名片影像" src="${safeImg(c.thumb)}">`:""}
  ${dup?`<div class="dup">可能重複：已有「${esc(dup.name||"未填姓名")}・${esc(dup.company)}」（${esc(dup.category)}）<div class="acts" style="margin:8px 0 0"><button type="button" id="mg">合併並更新舊名片</button><button type="button" id="od">看舊名片</button></div></div>`:""}
  <h3>${esc(c.name||(draft?"手動輸入名片":"新名片"))}</h3><div style="color:var(--mut)">${esc([c.title,c.company].filter(Boolean).join("・"))}</div>
  ${scopeOf(c).length?`<div class="chips" style="margin-top:8px">${chips(c)}</div>`:""}
  ${draft?"":`<div class="acts">${tm?`<a href="${esc(tm)}">撥手機 ${esc(c.mobile)}</a>`:""}${tp?`<a href="${esc(tp)}">撥電話 ${esc(c.phone)}</a>`:""}${c.email?`<a href="mailto:${esc(c.email)}">${esc(c.email)}</a>`:""}${web?`<a href="${esc(web)}" target="_blank" rel="noopener">網站</a>`:""}${c.address?`<a href="${esc(mapUrl(c.address))}" target="_blank" rel="noopener">地圖導航</a>`:""}<button id="cp">分享（複製文字傳 LINE）</button><button id="vc">複製 vCard</button></div>
- <div class="acts"><button id="lt2">貼上 iPhone 文字重新填</button>${c.thumb?`<button id="rot">↻ 轉 90° 重新辨識</button><button id="re">重新辨識</button>`:""}</div>`}
+ <div class="acts"><button id="lt2">貼上 iPhone 文字重新填</button>${c.thumb?`<button id="rot">↻ 轉 90° 重新辨識</button><button id="re">重新辨識</button>`:""}</div>
+ <div class="acts"><label>${c.thumbB?"換背面照片":"＋ 拍背面"}<input type="file" id="bkCam" accept="image/*" capture="environment"></label><label>背面從相簿<input type="file" id="bkLib" accept="image/*"></label><button id="bkTxt">貼上背面文字</button>${c.thumbB?`<button id="bkRot">↻ 背面轉 90°</button><button id="bkDel" class="dng">刪除背面</button>`:""}</div>`}
  ${c.raw?`<details><summary>辨識到的原始文字（可對照修正）</summary><div class="raw">${esc(c.raw)}</div></details>`:""}
  <form id="ef">
  <label class="fld"><span>資料夾</span><select name="category">${folders().map(f=>`<option ${f.id===c.category?"selected":""}>${esc(f.id)}</option>`).join("")}</select></label>
@@ -389,6 +396,10 @@ function openCard(id,editing,draft){
  on("#re",()=>redo(c,0));
  on("#mg",()=>mergeInto(dup,c));
  on("#od",()=>openCard(dup.id));
+ for(const s of["#bkCam","#bkLib"]){const el=bg.querySelector(s);if(el)el.onchange=e=>{const fl=e.target.files[0];e.target.value="";if(fl)addBack(c,fl,0)}}
+ on("#bkTxt",()=>textSheet("貼上背面的文字",async t=>{const r=newCard();fromText(r,t);const n=mergeBack({...c},r,t);await put(n);toast(backMsg(c,n));openCard(n.id)}));
+ on("#bkRot",async()=>{let b=null;try{b=await DB.getImg(c.id+"_b")}catch(e){}try{addBack(c,b||c.thumbB,90)}catch(e){toast("找不到背面影像")}});
+ let armB=false;on("#bkDel",async e=>{if(!armB){armB=true;e.target.textContent="再按一次刪除背面";return}const n={...c};delete n.thumbB;n.raw=String(n.raw||"").split("\n--- 背面 ---\n")[0];await put(n);try{await DB.delImg(c.id+"_b")}catch(err){}toast("已刪除背面照片");openCard(n.id)});
  on("#lt2",()=>textSheet("用 iPhone 文字重新填",async t=>{const n=fromText({...c},t,true);await put(n);toast("已用 iPhone 文字填入");openCard(n.id)}));
  if(editing)setTimeout(()=>f.querySelector('[name=name]').focus(),250);
 }
@@ -400,8 +411,34 @@ async function mergeInto(old,nw){
  if(m.category==="其他"&&nw.category!=="其他")m.category=nw.category;
  if(nw.raw)m.raw=nw.raw;
  if(nw.thumb){m.thumb=nw.thumb;try{const b=await DB.getImg(nw.id);if(b)await DB.putImg(old.id,b)}catch(e){}}
+ if(nw.thumbB){m.thumbB=nw.thumbB;try{const b=await DB.getImg(nw.id+"_b");if(b)await DB.putImg(old.id+"_b",b)}catch(e){}}
  m.updated=Date.now();
  await put(m);await del(nw.id);close();toast("已合併到「"+(m.name||m.company)+"」");openCard(m.id)}
+/* ---------- 名片背面 ---------- */
+// 正面重新辨識時，保留背面的原始文字
+function withBack(old,front){const i=String(old||"").indexOf("\n--- 背面 ---\n");return String(front||"")+(i>=0?String(old).slice(i):"")}
+// 背面辨識到的資料只補空白欄位；業務範圍合併；原始文字接在正面後面
+function mergeBack(c,r,raw){
+ FIELDS.forEach(([k])=>{if(k==="note")return;const v=String(r[k]||"").trim();if(v&&!String(c[k]||"").trim())c[k]=v});
+ c.scope=splitScope([...scopeOf(c),...scopeOf(r)].join("、"));
+ const front=String(c.raw||"").split("\n--- 背面 ---\n")[0];raw=String(raw||"").trim();
+ c.raw=raw?(front?front+"\n--- 背面 ---\n":"--- 背面 ---\n")+raw:front;
+ if(c.category==="其他")c.category=guess(c);
+ return c}
+function backMsg(o,n){const k=FIELDS.filter(([k])=>k!=="note"&&!o[k]&&n[k]).length,sc=scopeOf(n).length-scopeOf(o).length;
+ return k||sc>0?`背面補了 ${k} 個欄位${sc>0?"、"+sc+" 項業務範圍":""}`:"背面已存，沒有新的資料可補"}
+async function addBack(c,src,deg){
+ let img;try{img=await loadImg(src)}catch(e){toast("無法讀取圖片");return}
+ let big=shrink(img,2000);if(deg)big=rotCv(big,deg);
+ close();toast(ocrReady||useCloud()?"辨識背面中…":"第一次啟動辨識引擎，約需 10 秒…",20000);
+ const r=newCard();let rr={};
+ try{rr=await recognizeInto(r,big)}catch(e){console.error(e);toast("背面辨識失敗，照片仍會存起來")}
+ const d2=[90,180,270].includes(+rr.rotate)?+rr.rotate:0;if(d2)big=rotCv(big,d2);
+ const n=mergeBack({...c},r,r.raw);
+ n.thumbB=shrink(big,640).toDataURL("image/jpeg",.62);
+ try{await DB.putImg(c.id+"_b",await toBlob(shrink(big,1600),.8))}catch(e){}
+ freeCv(big);img.src="";
+ await put(n);toast(backMsg(c,n));openCard(n.id)}
 async function redo(c,deg){
  let blob=null;try{blob=await DB.getImg(c.id)}catch(e){}
  let img;try{img=await loadImg(blob||c.thumb)}catch(e){toast("找不到這張名片的影像");return}
