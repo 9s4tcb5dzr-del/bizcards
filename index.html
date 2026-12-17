@@ -94,6 +94,9 @@ h1{font-size:34px;line-height:1.05;margin:0;font-weight:900;letter-spacing:.02em
 .sheet img.big{width:100%;border-radius:10px;display:block;margin-bottom:12px;background:var(--card)}
 .sheet h3{font-size:24px;margin:0 0 4px;line-height:1.2}
 .fld{display:grid;gap:4px;margin-bottom:10px}
+.fi{display:flex;gap:6px;align-items:stretch}.fi input{flex:1;min-width:0}
+.fa{display:inline-flex;align-items:center;justify-content:center;min-width:64px;padding:0 12px;border-radius:10px;background:var(--acc);color:#fff;text-decoration:none;font-weight:700;font-size:15px;white-space:nowrap}
+.fa.call{background:#2e7d32}.fa.hide{display:none}
 .fld span{font-size:13px;color:var(--mut)}
 .fld input,.fld select,.fld textarea{width:100%;min-height:46px;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:8px 12px;font-size:16px}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px}
@@ -371,8 +374,8 @@ $(".scan .cam").addEventListener("click",e=>{if(e.target.id==="camIn"||!hasCam()
  openCamera(b=>handle([b])).then(ok=>{if(ok===false)camFallback()})});
 
 /* ---------- 畫面 ---------- */
-const APP_VER="v8";
-const statText=()=>`${cards.length} 張名片 · ${new Set(cards.map(c=>c.category)).size} 類 · 存在這支手機`;
+const APP_VER="v9";
+const statText=()=>`${cards.length} 張名片 · ${new Set(cards.map(c=>c.category)).size} 類 · 存在這支手機 · ${APP_VER}`;
 function matches(c,q){if(!q)return true;q=q.toLowerCase();return FIELDS.some(([k])=>String(c[k]||"").toLowerCase().includes(q))||scopeOf(c).some(t=>t.toLowerCase().includes(q))||String(c.raw||"").toLowerCase().includes(q)}
 const chips=c=>scopeOf(c).map(t=>`<span class="chip" data-tag="${esc(t)}">${esc(t)}</span>`).join("");
 const safeImg=t=>t&&String(t).startsWith("data:image/")?t:"";
@@ -380,7 +383,10 @@ const digits=s=>String(s||"").replace(/[^\d+]/g,"");
 // 電話：「分機／轉／#／ext」變成撥號暫停（逗號），撥通後自動按分機
 function telHref(s){s=String(s||"").split(/[\/／、]|\s{2,}/)[0];const m=s.match(/^(.*?)(?:分機|轉|#|ext\.?|x)\s*(\d+)\s*$/i);const main=digits(m?m[1]:s);if(digits(main).replace(/\D/g,"").length<6)return"";return"tel:"+main+(m?","+m[2]:"")}
 function safeUrl(u){u=String(u||"").trim();if(!u)return"";if(/^https?:\/\//i.test(u))return u;if(/^[\w-]+(\.[\w-]+)+(\/.*)?$/.test(u))return"https://"+u;return""}
-const mapUrl=a=>"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(a);
+const mapUrl=a=>"https://www.google.com/maps/dir/?api=1&destination="+encodeURIComponent(a);
+// 欄位旁的一鍵按鈕：手機、電話→撥打；地址→導航；Email→寫信；網站→開啟
+const FACT={mobile:["撥打","call",v=>telHref(v)],phone:["撥打","call",v=>telHref(v)],address:["導航","",v=>String(v||"").trim().length>=4?mapUrl(v):""],email:["寫信","",v=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(v||"").trim())?"mailto:"+String(v).trim():""],website:["開啟","",v=>safeUrl(v)]};
+const factBtn=(k,v)=>{const a=FACT[k];if(!a)return"";const h=a[2](v);return`<a class="fa ${a[1]}${h?"":" hide"}" data-fa="${k}" href="${esc(h||"#")}" ${k==="address"||k==="website"?'target="_blank" rel="noopener"':""}>${a[0]}</a>`};
 const SORTS={new:(a,b)=>(b.created||0)-(a.created||0),co:(a,b)=>String(a.company||"\uffff").localeCompare(String(b.company||"\uffff"),"zh-Hant")||String(a.name).localeCompare(String(b.name),"zh-Hant"),nm:(a,b)=>String(a.name||"\uffff").localeCompare(String(b.name||"\uffff"),"zh-Hant"),cat:(a,b)=>{const o=folders().map(f=>f.id);return(o.indexOf(a.category)-o.indexOf(b.category))||String(a.company).localeCompare(String(b.company),"zh-Hant")}};
 // 重複名片：手機（8 碼以上）、市話（7 碼以上）或 Email 相同
 function findDup(c){const m=digits(c.mobile).replace(/\D/g,""),p=digits(c.phone).replace(/\D/g,""),e=String(c.email||"").trim().toLowerCase();
@@ -424,19 +430,20 @@ function openCard(id,editing,draft){
  ${dup?`<div class="dup">可能重複：已有「${esc(dup.name||"未填姓名")}・${esc(dup.company)}」（${esc(dup.category)}）<div class="acts" style="margin:8px 0 0"><button type="button" id="mg">合併並更新舊名片</button><button type="button" id="od">看舊名片</button></div></div>`:""}
  <h3>${esc(c.name||(draft?"手動輸入名片":"新名片"))}</h3><div style="color:var(--mut)">${esc([c.title,c.company].filter(Boolean).join("・"))}</div>
  ${scopeOf(c).length?`<div class="chips" style="margin-top:8px">${chips(c)}</div>`:""}
- ${draft?"":`<div class="acts">${tm?`<a href="${esc(tm)}">撥手機 ${esc(c.mobile)}</a>`:""}${tp?`<a href="${esc(tp)}">撥電話 ${esc(c.phone)}</a>`:""}${c.email?`<a href="mailto:${esc(c.email)}">${esc(c.email)}</a>`:""}${web?`<a href="${esc(web)}" target="_blank" rel="noopener">網站</a>`:""}${c.address?`<a href="${esc(mapUrl(c.address))}" target="_blank" rel="noopener">地圖導航</a>`:""}<button id="cp">分享（複製文字傳 LINE）</button><button id="vc">複製 vCard</button></div>
+ ${draft?"":`<div class="acts"><button id="cp">分享（複製文字傳 LINE）</button><button id="vc">複製 vCard</button></div>
  <div class="acts"><button id="lt2">貼上 iPhone 文字重新填</button>${c.thumb?`<button id="rot">↻ 轉 90° 重新辨識</button><button id="re">重新辨識</button>`:""}</div>
  <div class="acts"><button type="button" id="bkShot">${c.thumbB?"換背面照片":"＋ 拍背面"}</button><input type="file" id="bkCam" accept="image/*" capture="environment" hidden><label>背面從相簿<input type="file" id="bkLib" accept="image/*"></label><button id="bkTxt">貼上背面文字</button>${c.thumbB?`<button id="bkRot">↻ 背面轉 90°</button><button id="bkDel" class="dng">刪除背面</button>`:""}</div>`}
  ${c.raw?`<details><summary>辨識到的原始文字（可對照修正）</summary><div class="raw">${esc(c.raw)}</div></details>`:""}
  <form id="ef">
  <label class="fld"><span>資料夾</span><select name="category">${folders().map(f=>`<option ${f.id===c.category?"selected":""}>${esc(f.id)}</option>`).join("")}</select></label>
- <div class="two">${FIELDS.slice(0,10).map(([k,l])=>`<label class="fld"><span>${l}</span><input name="${k}" value="${esc(c[k])}" ${["mobile","phone","fax"].includes(k)?'inputmode="tel"':k==="email"?'inputmode="email"':""}></label>`).join("")}</div>
+ <div class="two">${FIELDS.slice(0,10).map(([k,l])=>`<label class="fld"><span>${l}</span><div class="fi"><input name="${k}" value="${esc(c[k])}" ${["mobile","phone","fax"].includes(k)?'inputmode="tel"':k==="email"?'inputmode="email"':""}>${factBtn(k,c[k])}</div></label>`).join("")}</div>
  <label class="fld"><span>業務範圍（用、或逗號分隔）</span><input name="scope" value="${esc(scopeOf(c).join("、"))}" placeholder="例如：水電工程、消防設備、弱電"></label>
  <label class="fld"><span>LINE ID</span><input name="line" value="${esc(c.line)}"></label>
  <label class="fld"><span>備註</span><textarea name="note" rows="2">${esc(c.note)}</textarea></label>
  <div class="acts"><button class="pri" type="submit">儲存</button><button type="button" id="cl">${draft?"取消":"關閉"}</button>${draft?"":`<button type="button" class="dng" id="dl">刪除</button>`}</div>
  </form>`);
  const f=bg.querySelector("#ef");
+ f.addEventListener("input",e=>{const k=e.target.name,a=f.querySelector(`[data-fa="${k}"]`);if(!a)return;const h=FACT[k][2](e.target.value);a.classList.toggle("hide",!h);a.setAttribute("href",h||"#")});
  f.addEventListener("submit",async e=>{e.preventDefault();const n={...c};for(const[k,v]of new FormData(f))n[k]=String(v).trim();n.scope=splitScope(n.scope);
   if(draft&&!n.name&&!n.company&&!n.mobile&&!n.phone){toast("至少填姓名、公司或電話");return}
   if(n.category===c.category&&n.company!==c.company&&n.category==="其他")n.category=guess(n);
