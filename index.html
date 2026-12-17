@@ -371,6 +371,7 @@ $(".scan .cam").addEventListener("click",e=>{if(e.target.id==="camIn"||!hasCam()
  openCamera(b=>handle([b])).then(ok=>{if(ok===false)camFallback()})});
 
 /* ---------- 畫面 ---------- */
+const APP_VER="v8";
 const statText=()=>`${cards.length} 張名片 · ${new Set(cards.map(c=>c.category)).size} 類 · 存在這支手機`;
 function matches(c,q){if(!q)return true;q=q.toLowerCase();return FIELDS.some(([k])=>String(c[k]||"").toLowerCase().includes(q))||scopeOf(c).some(t=>t.toLowerCase().includes(q))||String(c.raw||"").toLowerCase().includes(q)}
 const chips=c=>scopeOf(c).map(t=>`<span class="chip" data-tag="${esc(t)}">${esc(t)}</span>`).join("");
@@ -425,7 +426,7 @@ function openCard(id,editing,draft){
  ${scopeOf(c).length?`<div class="chips" style="margin-top:8px">${chips(c)}</div>`:""}
  ${draft?"":`<div class="acts">${tm?`<a href="${esc(tm)}">撥手機 ${esc(c.mobile)}</a>`:""}${tp?`<a href="${esc(tp)}">撥電話 ${esc(c.phone)}</a>`:""}${c.email?`<a href="mailto:${esc(c.email)}">${esc(c.email)}</a>`:""}${web?`<a href="${esc(web)}" target="_blank" rel="noopener">網站</a>`:""}${c.address?`<a href="${esc(mapUrl(c.address))}" target="_blank" rel="noopener">地圖導航</a>`:""}<button id="cp">分享（複製文字傳 LINE）</button><button id="vc">複製 vCard</button></div>
  <div class="acts"><button id="lt2">貼上 iPhone 文字重新填</button>${c.thumb?`<button id="rot">↻ 轉 90° 重新辨識</button><button id="re">重新辨識</button>`:""}</div>
- <div class="acts"><label>${c.thumbB?"換背面照片":"＋ 拍背面"}<input type="file" id="bkCam" accept="image/*" capture="environment"></label><label>背面從相簿<input type="file" id="bkLib" accept="image/*"></label><button id="bkTxt">貼上背面文字</button>${c.thumbB?`<button id="bkRot">↻ 背面轉 90°</button><button id="bkDel" class="dng">刪除背面</button>`:""}</div>`}
+ <div class="acts"><button type="button" id="bkShot">${c.thumbB?"換背面照片":"＋ 拍背面"}</button><input type="file" id="bkCam" accept="image/*" capture="environment" hidden><label>背面從相簿<input type="file" id="bkLib" accept="image/*"></label><button id="bkTxt">貼上背面文字</button>${c.thumbB?`<button id="bkRot">↻ 背面轉 90°</button><button id="bkDel" class="dng">刪除背面</button>`:""}</div>`}
  ${c.raw?`<details><summary>辨識到的原始文字（可對照修正）</summary><div class="raw">${esc(c.raw)}</div></details>`:""}
  <form id="ef">
  <label class="fld"><span>資料夾</span><select name="category">${folders().map(f=>`<option ${f.id===c.category?"selected":""}>${esc(f.id)}</option>`).join("")}</select></label>
@@ -450,8 +451,8 @@ function openCard(id,editing,draft){
  on("#mg",()=>mergeInto(dup,c));
  on("#od",()=>openCard(dup.id));
  for(const s of["#bkCam","#bkLib"]){const el=bg.querySelector(s);if(el)el.onchange=e=>{const fl=e.target.files[0];e.target.value="";if(fl)addBack(c,fl,0)}}
- {const lb=bg.querySelector("#bkCam");if(lb)lb.parentElement.addEventListener("click",e=>{if(e.target===lb||!hasCam())return;e.preventDefault();
-  openCamera(b=>addBack(c,b,0),"把名片背面對準框線再拍").then(ok=>{if(ok===false)camFallback()})})}
+ on("#bkShot",()=>{if(!hasCam()){bg.querySelector("#bkCam").click();return}
+  openCamera(b=>addBack(c,b,0),"把名片背面對準框線再拍").then(ok=>{if(ok===false)camFallback()})});
  on("#bkTxt",()=>textSheet("貼上背面的文字",async t=>{const r=newCard();fromText(r,t);const n=mergeBack({...c},r,t);await put(n);toast(backMsg(c,n));openCard(n.id)}));
  on("#bkRot",async()=>{let b=null;try{b=await DB.getImg(c.id+"_b")}catch(e){}try{addBack(c,b||c.thumbB,90)}catch(e){toast("找不到背面影像")}});
  let armB=false;on("#bkDel",async e=>{if(!armB){armB=true;e.target.textContent="再按一次刪除背面";return}const n={...c};delete n.thumbB;n.raw=String(n.raw||"").split("\n--- 背面 ---\n")[0];await put(n);try{await DB.delImg(c.id+"_b")}catch(err){}toast("已刪除背面照片");openCard(n.id)});
@@ -602,7 +603,7 @@ $("#moreBtn").addEventListener("click",()=>{
  <button id="m2">複製目前資料夾的 vCard（可匯入通訊錄）</button>
  <button id="m3">重新分類「其他」資料夾的名片</button>
  <button id="m6">辨識設定</button></div>
- <p class="note" style="margin-top:14px">名片只存在這台裝置，不會上傳。換手機或刪掉 App 前，請先「備份」，再到新裝置「還原」。<br>離線辨識：<span id="offst">${ocrReady?'<b class="ok">已就緒</b>':"準備中…"}</span>${cfg.on&&cfg.key?"　雲端辨識：開啟（有網路時使用）":""}</p>`);
+ <p class="note" style="margin-top:14px">App 版本：${APP_VER}<br>名片只存在這台裝置，不會上傳。換手機或刪掉 App 前，請先「備份」，再到新裝置「還原」。<br>離線辨識：<span id="offst">${ocrReady?'<b class="ok">已就緒</b>':"準備中…"}</span>${cfg.on&&cfg.key?"　雲端辨識：開啟（有網路時使用）":""}</p>`);
  bg.querySelector("#m0").onclick=()=>{close();xlsx()};
  bg.querySelector("#m4").onclick=()=>{close();backup()};
  bg.querySelector("#m5").onchange=e=>{const f=e.target.files[0];close();if(f)restore(f)};
@@ -633,7 +634,12 @@ async function checkKey(key){
 
 /* ---------- 啟動 ---------- */
 load();
-if("serviceWorker" in navigator&&location.protocol!=="file:"){navigator.serviceWorker.register("sw.js").catch(()=>{})}
+// 有新版時自動換上：新的 service worker 接手後重新載入一次；從背景切回 App 時也檢查更新
+if("serviceWorker" in navigator&&location.protocol!=="file:"){
+ const hadSW=!!navigator.serviceWorker.controller;let reloaded=false;
+ navigator.serviceWorker.addEventListener("controllerchange",()=>{if(hadSW&&!reloaded&&!$("#camHost").innerHTML&&!$("#sheetHost").innerHTML){reloaded=true;location.reload()}});
+ navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(reg=>{
+  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")reg.update().catch(()=>{})})}).catch(()=>{})}
 // 背景先把辨識引擎準備好，之後離線也能用
 setTimeout(()=>{getOCR().then(()=>{const s=$("#offst");if(s)s.innerHTML='<b class="ok">已就緒</b>'}).catch(e=>console.warn("OCR 預載失敗",e))},1500);
 window.__app={parseCard,guess,get cards(){return cards},handle,getOCR};
