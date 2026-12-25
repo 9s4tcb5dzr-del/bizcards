@@ -374,7 +374,7 @@ $(".scan .cam").addEventListener("click",e=>{if(e.target.id==="camIn"||!hasCam()
  openCamera(b=>handle([b])).then(ok=>{if(ok===false)camFallback()})});
 
 /* ---------- 畫面 ---------- */
-const APP_VER="v9";
+const APP_VER="v10";
 const statText=()=>`${cards.length} 張名片 · ${new Set(cards.map(c=>c.category)).size} 類 · 存在這支手機 · ${APP_VER}`;
 function matches(c,q){if(!q)return true;q=q.toLowerCase();return FIELDS.some(([k])=>String(c[k]||"").toLowerCase().includes(q))||scopeOf(c).some(t=>t.toLowerCase().includes(q))||String(c.raw||"").toLowerCase().includes(q)}
 const chips=c=>scopeOf(c).map(t=>`<span class="chip" data-tag="${esc(t)}">${esc(t)}</span>`).join("");

@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>任在工程管理</title>
+<meta name="description" content="室內裝修的報價、追加減、施工日報、請款與發包，資料只存在這台裝置。">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' data: blob:; connect-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><link rel="icon" href="icons/icon-192.png">
+<meta name="theme-color" content="#1d1b18"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="工程管理"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<style>
+:root{color-scheme:light;--bg:#fff;--ink:#1d1b18;--mut:#66605a;--line:#dcd7cf;--ply:#ecd6ae;--soft:#f6f3ee;--red:#c03a1b;--redbg:#c03a1b;--field:#fff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#171614;--ink:#f3eee4;--mut:#b0a799;--line:#3b3732;--ply:#43351f;--soft:#22201d;--red:#ff8b66;--redbg:#b43a1d;--field:#1f1d1a}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#171614;--ink:#f3eee4;--mut:#b0a799;--line:#3b3732;--ply:#43351f;--soft:#22201d;--red:#ff8b66;--redbg:#b43a1d;--field:#1f1d1a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "PingFang TC","Noto Sans TC","Noto Sans CJK TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(26px,4vw,38px);line-height:1.15;font-weight:800}h2{font-size:21px;font-weight:800;line-height:1.3}h3{font-size:17px;font-weight:700}
+b,output,.n{font-variant-numeric:tabular-nums}.n{font-weight:700}
+input,select,textarea,button{font:inherit;color:inherit}
+input,select,textarea{width:100%;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--field)}
+textarea{min-height:88px;resize:vertical}
+button,.btn{min-height:44px;padding:8px 16px;border:1px solid var(--ink);border-radius:6px;background:transparent;cursor:pointer;font-weight:600;white-space:nowrap}
+button.main{background:var(--redbg);border-color:var(--redbg);color:#fff}button.x{border-color:transparent;padding:8px;color:var(--mut);font-weight:500}button.x:hover{color:var(--red)}
+:focus-visible{outline:3px solid var(--red);outline-offset:1px}
+label{display:block;font-size:14px;color:var(--mut)}label>input,label>select,label>textarea{margin-top:4px;color:var(--ink);font-size:16px}
+.w{max-width:1240px;margin:auto;padding-inline:max(16px,3vw)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.sp{justify-content:space-between}
+.mut{color:var(--mut);font-size:14px}.red{color:var(--red);font-weight:600}.r{text-align:right}
+section{padding-block:28px;border-top:1px solid var(--line)}section:first-child{border:0}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr))}
+dialog{border:0;border-radius:10px;padding:22px;width:min(640px,calc(100vw - 32px));background:var(--bg);color:var(--ink)}dialog::backdrop{background:#000a}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header.top{background:#1d1b18;color:#f3eee4;padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
+main{padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+header.top .w{display:flex;gap:12px;align-items:center;min-height:60px}
+header.top button{border-color:transparent;font-size:18px;font-weight:800;padding-inline:0}
+#st{margin-left:auto;font-size:14px;color:#cfc6b8}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#1d1b18;color:#fff;border:1px solid #6b6256;border-radius:8px;padding:8px 8px 8px 16px;display:none;gap:12px;align-items:center;z-index:9;max-width:calc(100vw - 32px)}
+#toast.on{display:flex}#toast button{border-color:#fff8}
+</style>
+<header class="top"><div class="w"><button data-a="home">任在工程管理</button><span id="st" role="status">讀取中</span></div></header>
+<style>
+.head{background:var(--ply)}.head .w{padding-block:26px 0}
+.kp{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:18px;margin-top:20px}.kp div span{display:block;font-size:14px}.kp .n{font-size:clamp(20px,2.7vw,30px);line-height:1.2}
+.kp small{font-size:15px;white-space:nowrap}.kp>div:first-child .n{font-size:clamp(26px,3.6vw,40px)}
+nav{display:flex;gap:4px;overflow-x:auto;margin-top:20px}nav button{border:0;border-radius:6px 6px 0 0;flex:none;padding-inline:16px}nav button[aria-current=true]{background:var(--bg);font-weight:800}
+@media(max-width:760px){.kp{grid-template-columns:1fr 1fr;gap:12px}.kp>div:first-child{grid-column:1/-1}}
+.case{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,2fr) 130px 130px;gap:18px;align-items:center;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:16px 0;white-space:normal;font-weight:400}.case:hover h3{color:var(--red)}
+.bar{position:relative;height:16px;background:var(--soft);border:1px solid var(--line);border-radius:3px;overflow:hidden}.bar i{position:absolute;inset:0 auto 0 0;background:var(--ink)}.bar u{position:absolute;top:0;bottom:0;width:3px;background:var(--red)}
+@media(max-width:760px){.case{grid-template-columns:1fr 1fr}.case>:nth-child(-n+2){grid-column:1/-1}.case .r{text-align:left}}
+.todo{list-style:none;padding:0;margin:10px 0 0}.todo button{width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;white-space:normal;font-weight:500;padding-inline:0}
+.it{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(0,1.6fr) 62px 84px 96px 96px 104px 44px;gap:6px;align-items:center;padding-block:4px}
+.it.hd{font-size:14px;color:var(--mut);padding-top:8px}.it output{text-align:right;font-weight:600}.it input.num{text-align:right}
+.nocost .c{display:none}.nocost .it{grid-template-columns:minmax(0,2.2fr) minmax(0,1.6fr) 62px 84px 96px 104px 44px}
+.sec{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;margin-top:22px;border-bottom:2px solid var(--ink);padding-bottom:4px}.sec input{border-color:transparent;font-weight:800;font-size:18px;padding-inline:0;background:transparent}
+.lb{display:none}
+@media(max-width:820px){.it.hd{display:none}.it,.nocost .it{grid-template-columns:repeat(4,minmax(0,1fr));border-bottom:1px solid var(--line);padding-block:12px}.it>.nm{grid-column:1/4}.it>.dl{grid-column:4;grid-row:1}.it>.spc{grid-column:1/-1}.it>.am{grid-column:1/-1;display:flex;justify-content:space-between}.lb{display:block;font-size:13px;color:var(--mut)}.nocost .it{grid-template-columns:repeat(3,minmax(0,1fr))}.nocost .it>.nm{grid-column:1/3}.nocost .it>.dl{grid-column:3}}
+.sum{margin-left:auto;max-width:420px}.sum div{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line)}.sum .t{font-size:20px;font-weight:800;border-bottom:3px solid var(--ink)}
+.sg{display:grid;grid-template-columns:110px minmax(0,1fr) 145px 145px 110px;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+@media(max-width:760px){.sg{grid-template-columns:1fr 1fr}.sg>:nth-child(2){grid-column:1/-1;order:3}.sg>:nth-child(5){order:2;grid-row:1;grid-column:2;text-align:right}.sg label{order:4}}
+.lq{display:grid;grid-template-columns:minmax(0,1fr) 110px 150px;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}@media(max-width:600px){.lq{grid-template-columns:minmax(0,1fr) 104px}.lq>:last-child{grid-column:1/-1}}
+.chips{display:flex;gap:8px;flex-wrap:wrap}.chips button{padding-inline:14px}.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.box{border:1px solid var(--line);border-radius:8px;padding:16px;margin-top:14px}
+.cl{display:grid;grid-template-columns:minmax(0,1.4fr) 90px 150px 130px 120px 44px;gap:8px;align-items:end;padding:10px 0;border-bottom:1px solid var(--line)}.cl.sb{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) 120px 120px 110px 44px}
+@media(max-width:820px){.cl,.cl.sb{grid-template-columns:1fr 1fr}.cl>:first-child{grid-column:1/-1}}
+.ph{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin-top:10px}.ph figure{margin:0;position:relative}.ph img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:6px;display:block;background:var(--soft)}.ph button{position:absolute;right:4px;top:4px;background:#1d1b18;color:#fff;border:0}
+#pv canvas{width:100%;max-width:820px;display:block;margin:14px auto;border:1px solid var(--line);background:#fff}
+.file{display:inline-flex;align-items:center;position:relative;border:1px solid var(--ink);border-radius:6px;min-height:44px;padding:8px 16px;color:var(--ink);font-size:16px;font-weight:600;cursor:pointer}.file input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
+.im{margin-top:8px}.im summary{cursor:pointer;font-weight:600;min-height:32px}.im ul{list-style:none;margin:4px 0 0;padding:0;max-height:260px;overflow:auto}.im li{font-size:14px;padding:6px 0;border-bottom:1px solid var(--line)}.sc{max-height:300px;overflow:auto}
+.ck{display:flex;gap:10px;align-items:flex-start;padding:8px 0;color:var(--ink)}.ck input{width:22px;height:22px;min-height:22px;flex:none;margin:0}
+.tb{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px;font-variant-numeric:tabular-nums}.tb th,.tb td{padding:6px 4px;text-align:right;border-bottom:1px solid var(--line)}.tb td:first-child{text-align:left}
+</style>
+<main id="app"><div class="w"><section><p>正在讀取您的案件。</p></section></div></main>
+<dialog id="dlg" aria-label="對話框"></dialog>
+<div id="toast" role="status"><span></span><button hidden>復原</button></div>
+<script src="store.js"></script>
+<script>
+/* 啟動失敗時把原因顯示出來，不留白畫面 */
+self.fail=m=>{const a=document.getElementById('app');if(self.__up)return;a.innerHTML='<div class="w"><section><h2>程式沒有順利啟動</h2><p style="margin-top:8px">請把這個畫面截圖留著，先不要刪掉 App，資料還在手機裡。</p><p class="mut" id="why" style="margin-top:8px"></p></section></div>';document.getElementById('why').textContent=m+'｜'+navigator.userAgent};
+addEventListener('error',e=>e.message&&fail(e.message));addEventListener('unhandledrejection',e=>fail(String(e.reason?.message||e.reason?.code||e.reason)));
+</script>
+<script>
+{
+/* ---------- 基礎 ---------- */
+const $=(s,e=document)=>e.querySelector(s), $$=(s,e=document)=>[...e.querySelectorAll(s)];
+const E=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let idn=0;const id=(k='')=>k+Date.now().toString(36)+(idn=(idn+1)%46656).toString(36).padStart(3,'0')+Math.random().toString(36).slice(2,6);
+/* 四捨五入和 Excel 的 ROUND 一致（1.005×100 算 101，不受小數誤差影響） */
+const R=v=>Math.sign(v)*Math.round(+Math.abs(v).toPrecision(15)), fm=v=>(R(v)||0).toLocaleString('en-US'), fq=v=>(+(+v||0).toFixed(3)).toLocaleString('en-US',{maximumFractionDigits:3}), pc=v=>(v*100).toFixed(1)+'%';
+const num=v=>{v=String(v??'').replace(/[,\s，$]/g,'').replace(/[０-９．－]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248));return v===''||isNaN(v)?null:+v};
+const ds=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`, today=()=>ds(new Date());
+const dn=s=>{const[a,b,c]=s.split('-').map(Number);return Date.UTC(a,b-1,c)/864e5};
+const clone=o=>JSON.parse(JSON.stringify(o));
+const SECS=['保護工程','拆除工程','泥作工程','水電工程','空調工程','木作工程','輕隔間天花','油漆工程','系統櫃','地坪工程','玻璃工程','燈具設備','清潔工程'];
+const ST={quote:'報價中',work:'施工中',done:'已完工',closed:'結案'}, CS={wait:'待業主確認',ok:'已確認',no:'不施作'}, CLS={draft:'未請款',billed:'已請款',paid:'已收款'};
+
+/* ---------- 計算（單一來源，畫面與文件共用） ---------- */
+const amt=i=>R((+i.qty||0)*(+i.price||0)), cst=i=>R((+i.qty||0)*(+i.cost||0));
+/* 折讓是未稅金額，在管理費之後、營業稅之前扣，和算量器一樣；只扣原合約，追加減單不扣 */
+const dsc=p=>Math.abs(+p.disc||0);
+const calc=(direct,p,disc=0)=>{const mg=R(direct*(+p.mgmt||0)/100),sub=direct+mg-disc,tax=R(sub*(+p.tax||0)/100);return{direct,mg,disc,sub,tax,total:sub+tax}};
+const tot=(items,p,disc)=>calc(items.reduce((a,i)=>a+amt(i),0),p,disc);
+const btot=p=>tot(p.items,p,dsc(p));
+const okc=p=>p.changes.filter(c=>c.status==='ok');
+function eff(p){const o=p.items.map(i=>({...i})),m=new Map(o.map(i=>[i.id,i]));for(const c of okc(p))for(const i of c.items){const r=i.ref&&m.get(i.ref);r?r.qty=(+r.qty||0)+(+i.qty||0):o.push({...i,chg:c.no})}return o}
+function done(p,to='9999',not){const d={};for(const l of Object.values(D.logs))if(l.pid===p.id&&l.date<=to&&l.date!==not)for(const k in l.qty)d[k]=(d[k]||0)+(+l.qty[k]||0);return d}
+const frac=(i,d)=>+i.qty>0?Math.min(1,(d[i.id]||0)/i.qty):0;
+function prog(ls,d){let a=0,b=0;for(const i of ls){const w=amt(i);if(w>0){a+=w;b+=w*frac(i,d)}}return a?b/a:0}
+function plan(p,ls,day=today()){let a=0,b=0;for(const i of ls){const w=amt(i),q=p.plan?.[i.sec];if(!(w>0)||!q?.s||!q?.e)continue;a+=w;b+=w*Math.max(0,Math.min(1,(dn(day)-dn(q.s)+1)/(dn(q.e)-dn(q.s)+1)))}return a?b/a:null}
+function M(p){const base=btot(p),ch=okc(p).map(c=>tot(c.items,p)),total=base.total+ch.reduce((a,c)=>a+c.total,0),sub=base.sub+ch.reduce((a,c)=>a+c.sub,0);
+  const all=[...p.items,...okc(p).flatMap(c=>c.items)],secs={};
+  const S=k=>secs[k]??={k,bud:0,com:0,paid:0};
+  for(const i of all)S(i.sec||'未分類').bud+=cst(i);for(const s of p.subs){const q=S(s.sec||'未分類');q.com+=+s.amount||0;q.paid+=+s.paid||0}
+  const v=Object.values(secs),cost=v.reduce((a,s)=>a+Math.max(s.bud,s.com),0),paid=v.reduce((a,s)=>a+s.paid,0);
+  let recv=0,bill=0;for(const c of p.claims){const x=clAmt(p,c,base);if(c.status==='paid')recv+=x;if(c.status==='billed')bill+=x}
+  const ls=eff(p),d=done(p);return{base,total,sub,secs:v,cost,paid,recv,bill,gm:sub-cost,ls,d,pr:prog(ls,d),pl:plan(p,ls)}}
+function clAmt(p,c,base=btot(p)){if(c.kind!=='pct'||c.status!=='draft')return +c.amount||0;
+  const v=p.claims.filter(x=>x.kind==='pct'),s=v.reduce((a,x)=>a+(+x.pct||0),0),one=x=>x.status==='draft'?R(base.total*(+x.pct||0)/100):+x.amount||0;
+  return s===100&&v.at(-1)===c?base.total-v.slice(0,-1).reduce((a,x)=>a+one(x),0):one(c)}
+function valn(p,cum,prev,ret){const ls=eff(p),full=ls.every(i=>!(+i.qty>0)||(cum[i.id]||0)>=+i.qty);
+  const sum=ls.reduce((a,i)=>a+(+i.qty<0?amt(i):R(Math.min(cum[i.id]||0,+i.qty||0)*(+i.price||0))),0),all=ls.reduce((a,i)=>a+amt(i),0);
+  /* 折讓依完成金額的比例分攤，全部完成時剛好扣完 */
+  const dc=full?dsc(p):all>0?R(dsc(p)*Math.max(0,Math.min(1,sum/all))):0,c=full?{total:M(p).total}:calc(sum,p,dc);
+  const keep=full?0:R(c.total*(+ret||0)/100);return{cum:c.total,keep,prev,disc:dc,now:c.total-keep-prev}}
+function checks(p){const o=[],b=p.items,nm=i=>i.name||'未命名工項',f=(t,l)=>l.length&&o.push([t,l.map(nm)]);
+  f('沒有單價',b.filter(i=>i.price==null));f('沒有數量',b.filter(i=>!(+i.qty)));f('沒有單位',b.filter(i=>!i.unit));f('沒有名稱',b.filter(i=>!i.name));
+  f('售價低於成本',b.filter(i=>i.price!=null&&i.cost!=null&&+i.price<+i.cost));
+  const seen={};f('同工種重複項目',b.filter(i=>{const k=[i.sec,i.name,i.spec,i.unit].join('|');return i.name&&(seen[k]=(seen[k]||0)+1)===2}));const t=btot(p);if(t.disc&&t.sub<0)o.push(['折讓大於工程費',['折讓']]);return o}
+
+/* ---------- 資料存取 ---------- */
+const D={projects:{},logs:{},co:{name:'',tid:'',tel:'',addr:'',bank:'',terms:''}};
+let db=null,dl=null,as=null,ready=false,stale=false,V={pid:null,tab:'ov',day:today(),doc:null,ref:null,cost:true,sec:''};
+const st=t=>$('#st').textContent=t;
+const pathOf=(k,i)=>k==='co'?'settings/company':`${k}/${i}`, dirty=new Map();let flying=new Set,tm;
+function save(k,i,now){dirty.set(pathOf(k,i),k==='co'?()=>D.co:()=>D[k][i]);st(db?'儲存中':'這台裝置不能存檔');clearTimeout(tm);if(db)tm=setTimeout(flush,now?0:250)}
+async function flush(){for(const[p,g]of[...dirty]){if(flying.has(p))continue;dirty.delete(p);flying.add(p);const v=g();
+  try{v?await db.doc(p).set(clone(v)):await db.doc(p).delete();flying.delete(p)}catch(e){flying.delete(p);if(!dirty.has(p))dirty.set(p,g);st(e.code==='quota_exceeded'?'手機空間已滿，無法儲存':'儲存失敗，稍後重試');if(['unavailable','resource_exhausted'].includes(e.code))tm=setTimeout(flush,4000);return}}
+  if(dirty.size)tm=setTimeout(flush,300);else if(!flying.size)st('已儲存')}
+addEventListener('pagehide',()=>db&&dirty.size&&flush());document.addEventListener('visibilitychange',()=>document.hidden&&db&&dirty.size&&flush());
+const fix=p=>({items:[],changes:[],claims:[],subs:[],plan:{},mgmt:0,disc:0,tax:5,ret:0,status:'quote',...p});
+/* 遠端資料一律等使用者離開輸入格才套用，否則正在打的字會寫進舊物件而遺失 */
+const canon=v=>Array.isArray(v)?'['+v.map(canon)+']':v&&typeof v==='object'?'{'+Object.keys(v).sort().map(k=>k+':'+canon(v[k]))+'}':JSON.stringify(v)??'null';
+const inbox=new Map,busy=()=>$('#dlg').open||$('#app').contains(document.activeElement)&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
+function drain(){let ch=false;for(const[k,s]of inbox)ch=apply(k,s)||ch;inbox.clear();return ch}
+function put(o,k,v){if(o[k]&&canon(o[k])===canon(v))return false;o[k]=v;return true}
+function apply(k,s){let ch=false;
+  if(k==='co'){if(s.exists&&!dirty.has('settings/company')&&!flying.has('settings/company'))ch=put(D,'co',{...D.co,...clone(s.data())})}
+  else{const seen=new Set;for(const x of s.docs){seen.add(x.id);const p=pathOf(k,x.id);if(dirty.has(p)||flying.has(p))continue;ch=put(D[k],x.id,k==='projects'?fix({...clone(x.data()),id:x.id}):{qty:{},crew:[],photos:[],...clone(x.data())})||ch}
+    if(!s.metadata.fromCache)for(const i in D[k])if(!seen.has(i)&&!dirty.has(pathOf(k,i))&&!flying.has(pathOf(k,i))){delete D[k][i];ch=true}}
+  return ch}
+function sub(k,q){return new Promise(res=>q.onSnapshot(s=>{inbox.set(k,s);if(!s.metadata.fromCache)res();
+  if(!ready)drain();else if(busy())stale=true;else if(drain())render()},e=>{st('資料讀取失敗，請關掉 App 再開');res()}))}
+function soft(){if(busy())stale=true;else render()}
+document.addEventListener('focusout',()=>setTimeout(()=>{if(stale&&!busy()){drain();render()}},80));
+const P=()=>D.projects[V.pid];
+
+/* ---------- 畫面工具 ---------- */
+let outs=[];const o=f=>`<output data-o="${outs.push(f)-1}">${f()}</output>`;
+const refresh=()=>$$('[data-o]').forEach(e=>{const h=outs[e.dataset.o]?.();if(h!=null&&e.innerHTML!==h)e.innerHTML=h});
+let binds=[];const bind=(obj,key,kind)=>`data-b="${binds.push([obj,key,kind])-1}" id="f${binds.length}"`;
+const inp=(obj,key,l,x='')=>`<input ${bind(obj,key)} value="${E(obj[key])}" aria-label="${E(l)}" ${x}>`;
+const nin=(obj,key,l,x='')=>`<input class="num" inputmode="decimal" ${bind(obj,key,'n')} value="${obj[key]==null?'':E(fq(obj[key]))}" aria-label="${E(l)}" ${x}>`;
+const sel=(obj,key,l,opt,re=1)=>`<select ${bind(obj,key,re?'r':'')} aria-label="${E(l)}">${Object.entries(opt).map(([k,v])=>`<option value="${E(k)}" ${String(obj[key]??'')===k?'selected':''}>${E(v)}</option>`).join('')}</select>`;
+const btn=(a,t,c='',x='')=>`<button data-a="${a}" class="${c}" ${x}>${t}</button>`;
+let tt;function toast(t,undo){const e=$('#toast'),b=$('button',e);$('span',e).textContent=t;b.hidden=!undo;b.onclick=()=>{undo?.();e.classList.remove('on')};e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),undo?9000:4000)}
+function undoable(t,fn){const p=P(),old=clone(p);fn(p);save('projects',p.id);render();toast(t,()=>{D.projects[old.id]=old;save('projects',old.id);render()})}
+function dlg(h){const d=$('#dlg');d.innerHTML=h;d.showModal()}
+const shut=()=>$('#dlg').close();
+const secsOf=p=>[...new Set([...p.items,...okc(p).flatMap(c=>c.items)].map(i=>i.sec||'未分類'))];
+const lib=()=>{const m={};for(const p of Object.values(D.projects).sort((a,b)=>(a.start||'')<(b.start||'')?-1:1))if(!p.demo||p.id===V.pid)for(const i of p.items)if(i.name&&i.price!=null)m[i.name]=i;return m};
+function go(pid,tab='ov'){V.pid=pid;V.tab=tab;V.doc=V.ref=null;const h=pid?`#${pid}-${tab}`:'#home';try{if(location.hash!==h)history.replaceState(null,'',h)}catch{}render();scrollTo(0,0)}
+function route(){const m=location.hash.match(/^#(p\w+)-(\w+)$/);if(m&&D.projects[m[1]]){V.pid=m[1];V.tab=m[2]}else V.pid=null;render()}
+addEventListener('hashchange',()=>ready&&route());
+
+/* ---------- 首頁 ---------- */
+function todos(p){const m=M(p),t=[],T=today();
+  if(p.status==='work'&&!D.logs[p.id+'_'+T])t.push(['今天還沒填日報','log']);
+  if(m.pl!=null&&p.status==='work'&&m.pl-m.pr>.05)t.push([`進度落後預定 ${((m.pl-m.pr)*100).toFixed(1)} 個百分點`,'ov']);
+  const w=p.changes.filter(c=>c.status==='wait');if(w.length)t.push([`${w.length} 張追加減等業主確認，含稅 ${fm(w.reduce((a,c)=>a+tot(c.items,p).total,0))} 元`,'change']);
+  for(const c of p.claims)if(c.status==='billed')t.push([`${c.name}已請款未收 ${fm(clAmt(p,c))} 元${c.date?`，請款日 ${c.date}`:''}`,'claim']);
+  for(const s of m.secs)if(s.com>s.bud)t.push([`${s.k}發包超出預算 ${fm(s.com-s.bud)} 元`,'sub']);
+  const x=p.items.filter(i=>i.price==null).length;if(x)t.push([`報價有 ${x} 項沒有單價`,'quote']);return t}
+const bk=()=>{let t=0,d=0;try{t=+localStorage.getItem('rzg-bk')||0;d=+localStorage.getItem('rzg-dirty')||0}catch{}const day=x=>Math.floor((Date.now()-x)/864e5);return{late:d&&day(d)>=7,txt:t?`上次備份：${day(t)?day(t)+' 天前':'今天'}${d?'，之後有新資料':''}。`:'還沒備份過。'}};
+const tips=()=>`${RZ.ios&&!RZ.standalone?`<section><h2>先加到主畫面再開始填</h2><p style="margin-top:8px">在 Safari 按下方的「分享」，選「加入主畫面」，之後從主畫面的圖示開。這裡填的資料不會帶到主畫面的 App。</p></section>`:''}${bk().late&&Object.keys(D.projects).length?`<section><h2>該備份了</h2><p class="red" style="margin:8px 0 12px">${bk().txt}資料只存在這台裝置，刪掉 App 或手機壞了就找不回來。</p>${btn('backup','下載備份','main')}</section>`:''}`;
+function home(){const l=Object.values(D.projects).sort((a,b)=>['work','quote','done','closed'].indexOf(a.status)-['work','quote','done','closed'].indexOf(b.status)||((a.start||'')<(b.start||'')?1:-1)),ms=l.map(M),act=l.map((p,i)=>[p,ms[i]]).filter(([p])=>p.status==='work'||p.status==='done'),s=k=>act.reduce((a,[,m])=>a+k(m),0),td=l.filter(p=>p.status!=='closed').flatMap(p=>todos(p).map(t=>[p,...t]));
+return `<div class="head"><div class="w" style="padding-bottom:26px"><div class="row sp"><h1>${l.length?'案件總覽':'建立第一個案件'}</h1>${btn('new','新增案件','main')}</div>${l.length?`<div class="kp">${[['執行中合約（含稅）',s(m=>m.total)],['已收款',s(m=>m.recv)],['已請未收',s(m=>m.bill)],['尚未請款',s(m=>m.total-m.recv-m.bill)],['預估毛利（未稅）',s(m=>m.gm)]].map(([a,b])=>`<div><span>${a}</span><b class="n">${fm(b)}</b></div>`).join('')}</div>`:'<p style="margin-top:10px">輸入案名後，匯入 Excel 報價或直接逐項輸入，後面的日報、請款與成本都會用同一份工項。</p>'}</div></div>
+<div class="w">${tips()}${td.length?`<section><h2>要處理的事</h2><ul class="todo">${td.map(([p,t,b])=>`<li>${btn('open',`<span class="mut">${E(p.name)}</span><br>${E(t)}`,'',`data-i="${p.id}" data-t="${b}"`)}</li>`).join('')}</ul></section>`:''}
+${l.length?`<section><h2>全部案件</h2>${l.map((p,i)=>{const m=ms[i];return btn('open',`<span><h3>${E(p.name)}</h3><span class="mut">${E(p.client||'未填業主')}・${ST[p.status]}${p.demo?'・示範資料，金額為虛構':''}</span></span><span>${bar(m.pr,m.pl)}<span class="mut">完成 ${pc(m.pr)}${m.pl!=null?`，預定 ${pc(m.pl)}`:''}</span></span><span class="r"><span class="mut">合約含稅</span><br><b class="n">${fm(m.total)}</b></span><span class="r"><span class="mut">已收</span><br><b class="n">${fm(m.recv)}</b></span>`,'case',`data-i="${p.id}" data-t="ov"`)}).join('')}</section>`:''}
+<section><h2>公司資料</h2><p class="mut">會印在報價單、請款單等文件上。</p><div class="grid" style="margin-top:12px">${[['name','公司名稱'],['tid','統一編號'],['tel','電話'],['addr','地址']].map(([k,t])=>`<label>${t}${inp(D.co,k,t)}</label>`).join('')}</div><div class="grid" style="margin-top:12px"><label>匯款資訊（印在請款單）<textarea ${bind(D.co,'bank')}>${E(D.co.bank)}</textarea></label><label>報價說明（印在報價單）<textarea ${bind(D.co,'terms')}>${E(D.co.terms)}</textarea></label></div>
+<div class="row" style="margin-top:16px">${btn('backup','下載備份')}<label class="file">還原備份<input type="file" id="rst" aria-label="還原備份"></label></div><p class="mut" style="margin-top:10px">${bk().txt}備份檔含照片，請存到「檔案」或雲端硬碟。要搬到另一台，就在那台按「還原備份」選這個檔。</p><p class="mut" style="margin-top:10px">資料只存在這台裝置，不會上傳。版本 v1</p></section></div>`}
+const bar=(a,b)=>`<span class="bar" style="display:block" role="img" aria-label="完成 ${pc(a)}${b!=null?`，預定 ${pc(b)}`:''}"><i style="width:${a*100}%"></i>${b!=null?`<u style="left:calc(${b*100}% - ${b>.5?3:0}px)"></u>`:''}</span>`;
+
+/* ---------- 案件頁 ---------- */
+const TABS={ov:'總覽',quote:'報價',change:'追加減',log:'日報',claim:'請款',sub:'發包成本',doc:'文件',info:'案件設定'};
+function proj(){const p=P();return `<div class="head"><div class="w"><div class="row sp"><div><h1>${E(p.name)}</h1><p>${E(p.client||'未填業主')}・${ST[p.status]}${p.demo?'・示範資料，金額為虛構':''}</p></div></div>
+<div class="kp">${[['合約現值（含稅）',()=>fm(M(p).total)],['完成進度',()=>pc(M(p).pr)],['已收款',()=>fm(M(p).recv)],['已請未收',()=>fm(M(p).bill)],['預估毛利（未稅）',()=>{const m=M(p);return fm(m.gm)+(m.sub?` <small>${pc(m.gm/m.sub)}</small>`:'')}]].filter((_,i)=>V.cost||i<4).map(([a,f])=>`<div><span>${a}</span><b class="n">${o(f)}</b></div>`).join('')}</div>
+<nav aria-label="案件功能">${Object.entries(TABS).map(([k,t])=>btn('tab',t,'',`data-t="${k}" aria-current="${V.tab===k}"`)).join('')}</nav></div></div><div class="w">${(T[V.tab]||T.ov)(p)}</div>`}
+const T={
+ov(p){const m=M(p),t=todos(p);return `${t.length?`<section><h2>要處理的事</h2><ul class="todo">${t.map(([x,b])=>`<li>${btn('tab',E(x),'',`data-t="${b}"`)}</li>`).join('')}</ul></section>`:''}
+<section><h2>各工種進度</h2><p class="mut">黑條是日報累計的完成比例，紅線是今天的預定進度。填上起訖日就會出現紅線。</p>${secsOf(p).map(k=>{const ls=m.ls.filter(i=>(i.sec||'未分類')===k),pl=(p.plan[k]??={s:'',e:''});return `<div class="sg"><b>${E(k)}</b><span data-o="${outs.push(()=>bar(prog(ls,m.d),plan(p,ls)))-1}">${bar(prog(ls,m.d),plan(p,ls))}</span><label>開始<input type="date" ${bind(pl,'s','r')} value="${E(pl.s)}"></label><label>結束<input type="date" ${bind(pl,'e','r')} value="${E(pl.e)}"></label><span class="r n">${pc(prog(ls,m.d))}</span></div>`}).join('')||'<p style="margin-top:10px">還沒有工項。先到「報價」匯入 Excel 或新增項目。</p>'}</section>
+${V.cost&&m.secs.length?`<section><h2>錢的狀況</h2><div class="grid" style="margin-top:12px">${[['預估總成本',m.cost,'各工種取報價成本與發包金額較高者'],['已付廠商',m.paid,'發包成本頁登記的付款'],['目前現金差額',m.recv-m.paid,'已收款減已付廠商'],['尚未請款',m.total-m.recv-m.bill,'合約現值減已請與已收']].map(([a,b,c])=>`<div><span class="mut">${a}</span><br><b class="n ${b<0?'red':''}" style="font-size:26px">${fm(b)}</b><p class="mut">${c}</p></div>`).join('')}</div></section>`:''}`},
+quote(p){const s=[...new Set(p.items.map(i=>i.sec||'未分類'))];return `<section class="${V.cost?'':'nocost'}"><div class="row sp"><h2>報價項目</h2><div class="row">${btn('imp','匯入 Excel')}${btn('mark','成本加成算售價')}${btn('cost',V.cost?'隱藏成本':'顯示成本')}</div></div>
+<div data-o="${outs.push(()=>chk(p))-1}">${chk(p)}</div>
+<datalist id="lib">${Object.values(lib()).map(i=>`<option value="${E(i.name)}">${E(i.unit)} ${fm(i.price)}</option>`).join('')}</datalist>
+${s.map(k=>{const f=()=>fm(p.items.filter(i=>(i.sec||'未分類')===k).reduce((a,i)=>a+amt(i),0));return `<div class="sec"><input value="${E(k)}" data-sec="${E(k)}" aria-label="工種名稱"><b class="n">${o(f)}</b>${btn('add','加一項','',`data-s="${E(k)}"`)}</div><div class="it hd"><span>項目</span><span>規格說明</span><span>單位</span><span>數量</span><span class="c">成本單價</span><span>報價單價</span><span class="r">金額</span><span></span></div>${p.items.filter(i=>(i.sec||'未分類')===k).map(i=>row(i)).join('')}`}).join('')}
+<div style="margin-top:24px"><p class="mut">新增工種</p><div class="chips" style="margin-top:8px">${SECS.filter(x=>!s.includes(x)).map(x=>btn('add',x,'',`data-s="${x}"`)).join('')}${btn('add','其他','',`data-s="新工種"`)}</div></div>
+<div class="sum" style="margin-top:28px">${sums(()=>btot(p),p,1)}</div></section>`},
+change(p){return `<section><div class="row sp"><h2>追加減帳</h2>${btn('chg','新增追加減單','main')}</div><p class="mut">業主確認後，才會併入合約現值、日報工項與毛利。</p>
+${p.changes.map(c=>`<div class="box"><div class="grid"><label>單號${inp(c,'no','單號')}</label><label>日期<input type="date" ${bind(c,'date')} value="${E(c.date)}"></label><label>狀態${sel(c,'status','狀態',CS)}</label></div><label style="margin-top:12px">原因或說明${inp(c,'title','原因或說明')}</label>
+${c.items.map(i=>`<div class="it nocost2" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,94px),1fr));padding-block:12px;border-bottom:1px solid var(--line)"><label>追加或減帳<select data-sign="${c.id}|${i.id}"><option value="1">追加</option><option value="-1" ${i.neg?'selected':''}>減帳</option></select></label><label>項目${inp(i,'name','項目',i.ref?'readonly':'')}</label><label>工種${i.ref?`<input value="${E(i.sec)}" readonly>`:inp(i,'sec','工種')}</label><label>單位${inp(i,'unit','單位')}</label><label>數量<input class="num" inputmode="decimal" ${bind(i,'qty','q')} value="${i.qty==null?'':fq(Math.abs(i.qty))}"></label>${V.cost?`<label>成本單價${nin(i,'cost','成本單價')}</label>`:''}<label>報價單價${nin(i,'price','報價單價')}</label><span class="r"><b>${o(()=>fm(amt(i)))}</b><br>${btn('cdel','刪除','x',`data-c="${c.id}" data-i="${i.id}"`)}</span></div>`).join('')}
+<div class="row" style="margin-top:12px"><select data-pick="${c.id}" aria-label="從原報價選項目" style="width:auto;max-width:100%"><option value="">從原報價選項目增減</option>${p.items.map(i=>`<option value="${i.id}">${E(i.sec)}：${E(i.name)}</option>`).join('')}</select>${btn('cadd','加新項目','',`data-c="${c.id}"`)}${btn('mk','產生追加減單','',`data-d="change" data-r="${c.id}"`)}${btn('chdel','刪除整張','x',`data-c="${c.id}"`)}</div>
+<div class="sum">${sums(()=>tot(c.items,p),p)}</div></div>`).join('')||'<p style="margin-top:14px">目前沒有追加減。</p>'}</section>`},
+log(p){const k=p.id+'_'+V.day,l=D.logs[k]??blank(p),ls=eff(p).filter(i=>+i.qty>0),bf=done(p,V.day,V.day),ss=[...new Set(ls.map(i=>i.sec||'未分類'))],cur=ss.includes(V.sec)?V.sec:'';if(!D.logs[k])V.draft=l;
+const days=Object.values(D.logs).filter(x=>x.pid===p.id).map(x=>x.date).sort().reverse();
+return `<section><div class="row sp"><h2>施工日報</h2>${btn('mk','產生日報','',`data-d="log" data-r="${V.day}"`)}</div><div class="row" style="margin-top:10px">${btn('day','前一天','','data-n="-1"')}<input type="date" id="day" value="${V.day}" aria-label="日報日期" style="width:170px">${btn('day','後一天','','data-n="1"')}${V.day!==today()?btn('day','回到今天','','data-n="0"'):''}</div>
+${days.length?`<p class="mut" style="margin-top:8px">已填 ${days.length} 天，最近一次 ${days[0]}</p>`:''}
+<h3 style="margin-top:20px">天氣</h3><div class="chips" style="margin-top:8px">${['晴','陰','雨','停工'].map(w=>btn('wx',w,'',`data-w="${w}" aria-pressed="${l.weather===w}"`)).join('')}</div>
+<div class="row sp" style="margin-top:22px"><h3>今天完成的數量</h3></div><div class="chips" style="margin-top:8px">${btn('ls','全部工種','',`data-s="" aria-pressed="${!cur}"`)}${ss.map(s=>btn('ls',E(s),'',`data-s="${E(s)}" aria-pressed="${s===cur}"`)).join('')}</div>
+<div style="margin-top:8px">${ls.filter(i=>!cur||(i.sec||'未分類')===cur).map(i=>`<div class="lq"><span><b>${E(i.name)}</b><br><span class="mut">${E(i.sec)}${i.chg?`・追加 ${E(i.chg)}`:''}・合約 ${fq(i.qty)} ${E(i.unit)}</span></span>${nin(l.qty,i.id,i.name+'今日完成數量',`placeholder="${E(i.unit||'數量')}"`)}<span class="mut">${o(()=>{const c=(bf[i.id]||0)+(+l.qty[i.id]||0);return `累計 ${fq(c)}，${pc(c/i.qty)}${c>+i.qty+1e-9?'<br><span class="red">超出合約數量</span>':''}`})}</span></div>`).join('')||'<p>還沒有工項，先到「報價」新增。</p>'}</div>
+<div class="row sp" style="margin-top:24px"><h3>出工人數</h3>${btn('crewc','帶入前次出工')}</div>${l.crew.map((c,n)=>`<div class="lq" style="grid-template-columns:minmax(0,1fr) 100px 60px">${inp(c,'t','工種或廠商','placeholder="工種或廠商"')}${nin(c,'n','人數','placeholder="人數"')}${btn('crewd','刪除','x',`data-n="${n}"`)}</div>`).join('')}<div style="margin-top:8px">${btn('crewa','加一個工種')}</div>
+<div class="grid" style="margin-top:22px"><label>施工說明與工地狀況<textarea ${bind(l,'note')}>${E(l.note)}</textarea></label><label>待辦或業主交代事項<textarea ${bind(l,'todo')}>${E(l.todo)}</textarea></label></div>
+<div class="row" style="margin-top:20px"><h3>照片</h3>${as?`<label class="file">加照片<input type="file" id="pic" accept="image/*" multiple aria-label="加照片"></label>`:'<span class="mut">這台裝置不能存照片。</span>'}</div><div class="ph">${l.photos.map((x,n)=>`<figure><img data-ph="${E(x)}" alt="${V.day} 工地照片 ${n+1}">${btn('picd','刪除','',`data-n="${n}"`)}</figure>`).join('')}</div>
+${D.logs[k]?`<div style="margin-top:24px">${btn('ldel','刪除這天的日報','x')}</div>`:''}</section>`},
+claim(p){const s=p.claims.filter(c=>c.kind==='pct').reduce((a,c)=>a+(+c.pct||0),0);return `<section><div class="row sp"><h2>請款與收款</h2><div class="row">${btn('cpct','加一期（比例）')}${btn('cfix','加一期（金額）')}${btn('cval','依完成數量估驗','main')}</div></div>
+<p class="mut">比例以原合約含稅總價計算。改成「已請款」後金額就固定，不再隨報價變動。</p>
+${p.claims.length?'':`<div class="chips" style="margin-top:14px">${[[30,30,30,10],[40,40,20],[50,50]].map(a=>btn('preset',a.join('／'),'',`data-v="${a}"`)).join('')}</div>`}
+${p.claims.map(c=>`<div class="cl"><label>期別${inp(c,'name','期別')}</label><label>${c.kind==='pct'?`比例 %${nin(c,'pct','比例',c.status!=='draft'?'readonly':'')}`:c.kind==='val'?'依據<input value="估驗" readonly>':'依據<input value="金額" readonly>'}</label><label>請款日期<input type="date" ${bind(c,'date')} value="${E(c.date)}"></label><label>狀態<select data-cls="${c.id}">${Object.entries(CLS).map(([k,v])=>`<option value="${k}" ${c.status===k?'selected':''}>${v}</option>`).join('')}</select></label><label class="r">含稅金額${c.kind==='fix'&&c.status==='draft'?nin(c,'amount','含稅金額'):`<b style="display:block;padding:9px 0;color:var(--ink);font-size:16px">${o(()=>fm(clAmt(p,c)))}</b>`}</label>${btn('cldel','刪除','x',`data-i="${c.id}" style="padding:4px"`)}<div class="row" style="grid-column:1/-1">${btn('mk','產生請款單','',`data-d="claim" data-r="${c.id}"`)}${c.kind==='val'?btn('mk','產生估驗明細','',`data-d="val" data-r="${c.id}"`):''}</div></div>`).join('')}
+${s&&s!==100?`<p class="red" style="margin-top:12px">比例合計 ${fq(s)}%，不是 100%。</p>`:''}
+<div class="sum" style="margin-top:22px">${[['合約現值（含稅）',m=>m.total],['已收款',m=>m.recv],['已請未收',m=>m.bill],['尚未請款',m=>m.total-m.recv-m.bill]].map(([a,f],i)=>`<div class="${i===3?'t':''}"><span>${a}</span>${o(()=>fm(f(M(p))))}</div>`).join('')}</div>${o(()=>{const m=M(p);return m.recv+m.bill>m.total?'<p class="red">已請款金額超過合約現值，請檢查。</p>':''})}</section>`},
+sub(p){return `<section><div class="row sp"><h2>發包與付款</h2>${btn('sadd','新增廠商','main')}</div><p class="mut">金額都填未稅。這頁只給自己看，不會出現在任何給業主的文件。</p>
+${p.subs.map(s=>`<div class="cl sb"><label>廠商${inp(s,'vendor','廠商')}</label><label>工種${sel(s,'sec','工種',Object.fromEntries([...new Set([...secsOf(p),s.sec||'未分類',...SECS])].map(x=>[x,x])))}</label><label>發包金額${nin(s,'amount','發包金額')}</label><label>已付金額${nin(s,'paid','已付金額')}</label><span class="r mut">未付<br><b style="color:var(--ink)">${o(()=>fm((+s.amount||0)-(+s.paid||0)))}</b></span>${btn('sdel','刪除','x',`data-i="${s.id}" style="padding:4px"`)}</div>`).join('')||'<p style="margin-top:14px">還沒有發包資料。</p>'}</section>
+<section><h2>各工種預算對照</h2><div data-o="${outs.push(()=>bud(p))-1}">${bud(p)}</div></section>`},
+doc(p){const L=docList(p);if(!V.doc)V.doc='quote';const key=V.doc+(V.ref?'|'+V.ref:''),x=V.doc==='quote'?checks(p):[];return `<section><h2>產生文件</h2><div class="row" style="margin-top:12px;align-items:end"><label style="flex:1 1 260px">選擇文件<select id="dsel">${L.map(([k,t])=>`<option value="${E(k)}" ${k===key?'selected':''}>${E(t)}</option>`).join('')}</select></label>${dl?btn('pdf','存成 PDF','main')+btn('xls','存成 Excel'):'<span class="mut">這個檢視無法下載檔案。</span>'}</div>${x.length?`<p class="red" style="margin-top:12px">送出前請先處理：${x.map(([t,l])=>`${t} ${l.length} 項`).join('、')}</p>`:''}${D.co.name?'':'<p class="red" style="margin-top:8px">公司名稱還沒填，請到首頁的公司資料補上。</p>'}<div id="pv" aria-label="文件預覽"></div></section>`},
+info(p){return `<section><h2>案件設定</h2><div class="grid" style="margin-top:14px"><label>案名${inp(p,'name','案名')}</label><label>業主${inp(p,'client','業主')}</label><label>聯絡方式${inp(p,'contact','聯絡方式')}</label><label>工地地址${inp(p,'addr','工地地址')}</label><label>狀態${sel(p,'status','狀態',ST)}</label><label>報價日期<input type="date" ${bind(p,'qdate')} value="${E(p.qdate)}"></label><label>開工日<input type="date" ${bind(p,'start')} value="${E(p.start)}"></label><label>預計完工日<input type="date" ${bind(p,'end')} value="${E(p.end)}"></label><label>工程管理費 %${nin(p,'mgmt','工程管理費')}</label><label>折讓（未稅金額）${nin(p,'disc','折讓（未稅金額）','placeholder="0"')}</label><label>營業稅 %${nin(p,'tax','營業稅')}</label><label>估驗保留款 %${nin(p,'ret','估驗保留款')}</label></div><label style="margin-top:14px">備註（印在這個案子的報價單）<textarea ${bind(p,'note')}>${E(p.note)}</textarea></label>
+<div class="row" style="margin-top:20px">${btn('copy','複製成新案件')}${btn('pdel','刪除案件','x')}</div></section>`}};
+const chk=p=>{const x=checks(p);return x.length?`<div class="box"><b class="red">報價檢查</b>${x.map(([t,l])=>`<p>${t} ${l.length} 項：<span class="mut">${E(l.slice(0,4).join('、'))}${l.length>4?' 等':''}</span></p>`).join('')}</div>`:p.items.length?'<p class="mut" style="margin-top:8px">報價檢查通過：單價、數量、單位都有填，沒有低於成本或重複的項目。</p>':''};
+const row=i=>`<div class="it"><span class="nm">${inp(i,'name','項目名稱','list="lib" placeholder="項目名稱" data-nm="1"')}</span><span class="spc">${inp(i,'spec','規格說明','placeholder="規格、品牌、工法"')}</span><span><span class="lb">單位</span>${inp(i,'unit','單位')}</span><span><span class="lb">數量</span>${nin(i,'qty','數量')}</span><span class="c"><span class="lb">成本</span>${nin(i,'cost','成本單價')}</span><span><span class="lb">單價</span>${nin(i,'price','報價單價')}</span><span class="am r"><span class="lb">金額</span>${o(()=>fm(amt(i)))}</span><span class="dl">${btn('idel','刪除','x',`data-i="${i.id}" style="padding:4px"`)}</span></div>`;
+const sums=(f,p,own)=>[['工程費小計','direct'],[`工程管理費 ${fq(p.mgmt)}%`,'mg'],...(own?[['減：折讓（未稅）','disc']]:[]),[`營業稅 ${fq(p.tax)}%`,'tax'],['含稅總計','total']].map(([a,k])=>k==='disc'?`<div style="align-items:center;gap:12px"><span>${a}</span>${nin(p,'disc','折讓（未稅金額）','placeholder="0" style="width:140px;text-align:right"')}</div>`:`<div class="${k==='total'?'t':''}"><span>${a}</span>${o(()=>fm(f()[k]))}</div>`).join('');
+const bud=p=>{const m=M(p),x=Math.max(1,...m.secs.map(s=>Math.max(s.bud,s.com)));return m.secs.map(s=>`<div style="padding:12px 0;border-bottom:1px solid var(--line)"><div class="row sp"><b>${E(s.k)}</b><span class="${s.com>s.bud?'red':'mut'}">${!s.com?'尚未發包':s.com>s.bud?`超出預算 ${fm(s.com-s.bud)}`:`低於預算 ${fm(s.bud-s.com)}`}</span></div>${[['預算',s.bud,'var(--ply)'],['發包',s.com,s.com>s.bud?'var(--redbg)':'var(--ink)']].map(([a,b,c])=>`<div style="display:grid;grid-template-columns:44px minmax(0,1fr) 92px;gap:8px;align-items:center"><span class="mut">${a}</span><span style="height:12px;width:${b/x*100}%;background:${c}"></span><span class="r">${fm(b)}</span></div>`).join('')}</div>`).join('')||'<p>還沒有工項。</p>'};
+const blank=p=>({pid:p.id,date:V.day,weather:'',qty:{},crew:[],note:'',todo:'',photos:[]});
+function curLog(){const p=P(),k=p.id+'_'+V.day;if(!D.logs[k])D.logs[k]=V.draft&&V.draft.date===V.day&&V.draft.pid===p.id?V.draft:blank(p);return[k,D.logs[k]]}
+
+function render(){stale=false;outs=[];binds=[];const p=P();if(!p)V.pid=null;$('#app').innerHTML=p?proj():home();if(p&&V.tab==='doc')preview();for(const e of $$('[data-ph]'))RZ.assets.url(e.dataset.ph).then(u=>{if(u)e.src=u;else e.alt='這張照片不在這台裝置'});const c=$('nav [aria-current=true]');if(c)c.parentNode.scrollLeft=c.offsetLeft-60}
+
+/* ---------- 輸入 ---------- */
+function touch(){const p=P();if(!p){save('co');return}if(V.tab==='log'){const[k]=curLog();save('logs',k)}else save('projects',p.id)}
+$('#app').addEventListener('input',e=>{const t=e.target,b=binds[t.dataset.b];if(!b)return;const[obj,k,kind]=b;if(kind==='r')return;
+  if(kind==='n'||kind==='q'){let v=num(t.value);t.setAttribute('aria-invalid',v==null&&t.value.trim()!=='');if(kind==='q'&&v!=null)v=Math.abs(v)*(obj.neg?-1:1);if(v==null&&P()&&V.tab==='log'&&k!=='n')delete obj[k];else obj[k]=v}else obj[k]=t.value;touch();refresh()});
+$('#app').addEventListener('change',async e=>{const t=e.target,p=P(),b=binds[t.dataset.b];
+  if(b?.[2]==='r'){b[0][b[1]]=t.value;touch();return render()}
+  if(b?.[2]==='n'&&t.getAttribute('aria-invalid')==='true'){t.value='';toast('這格只能填數字')}
+  if(t.dataset.nm){const i=b[0],q=lib()[i.name];if(q&&q!==i&&i.price==null){for(const k of['unit','spec','cost','price'])if(i[k]==null||i[k]==='')i[k]=q[k]??i[k];touch();render();toast('已帶入上次的單位與單價')}}
+  if(t.dataset.sec!=null&&t.value.trim()){const a=t.dataset.sec,z=t.value.trim();if(a!==z)undoable('工種已改名',p=>{for(const i of[...p.items,...p.changes.flatMap(c=>c.items)])if((i.sec||'未分類')===a)i.sec=z;for(const s of p.subs)if(s.sec===a)s.sec=z;if(p.plan[a]){p.plan[z]??=p.plan[a];delete p.plan[a]}})}
+  if(t.dataset.sign){const[c,i]=t.dataset.sign.split('|'),x=p.changes.find(q=>q.id===c).items.find(q=>q.id===i);x.neg=t.value==='-1';if(x.qty!=null)x.qty=Math.abs(x.qty)*(x.neg?-1:1);touch();render()}
+  if(t.dataset.pick&&t.value){const i=p.items.find(x=>x.id===t.value);p.changes.find(c=>c.id===t.dataset.pick).items.push({id:id('i'),ref:i.id,sec:i.sec,name:i.name,spec:i.spec||'',unit:i.unit,qty:null,cost:i.cost,price:i.price,neg:false});touch();render()}
+  if(t.dataset.cls){const c=p.claims.find(x=>x.id===t.dataset.cls),a=clAmt(p,c);if(c.status==='draft'&&t.value!=='draft'){c.amount=a;c.date||=today()}c.status=t.value;touch();render()}
+  if(t.id==='day'&&t.value){V.day=t.value;render()}
+  if(t.id==='dsel'){[V.doc,V.ref]=t.value.split('|');render()}
+  if(t.id==='pic')pics([...t.files]);if(t.id==='rst')restore(t.files[0])});
+async function pics(fs){const[k,l]=curLog();let bad=0;for(const f of fs){st('儲存照片中');try{const im=await createImageBitmap(f,{imageOrientation:'from-image'}),s=Math.min(1,1600/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);const bl=await new Promise(r=>c.toBlob(r,'image/jpeg',.82));l.photos.push((await as.upload(bl)).id)}catch(e){bad++}}save('logs',k);render();if(bad)toast(`${bad} 張照片沒有上傳成功`)}
+
+/* ---------- 按鈕 ---------- */
+const A={
+home:()=>go(null),open:b=>go(b.dataset.i,b.dataset.t),tab:b=>go(V.pid,b.dataset.t),
+new:()=>dlg(`<h2>新增案件</h2><form id="nf"><label style="margin-top:14px">案名<input id="nn" required></label><label style="margin-top:12px">業主<input id="nc"></label><div class="row" style="margin-top:18px"><button class="main">建立</button><button type="button" data-a="shut">取消</button></div></form>`),
+shut,cost(){V.cost=!V.cost;render()},
+add(b){const p=P();p.items.push({id:id('i'),sec:b.dataset.s,name:'',spec:'',unit:'',qty:null,cost:null,price:null});touch();render();const n=$$('[data-nm]').filter(x=>binds[x.dataset.b][0]===p.items.at(-1))[0];n?.focus()},
+idel(b){const p=P(),i=b.dataset.i;if(Object.values(D.logs).some(l=>l.pid===p.id&&+l.qty[i])||p.changes.some(c=>c.items.some(x=>x.ref===i)))return toast('這項已有日報或追加減紀錄，請改用減帳');undoable('已刪除一項',p=>p.items=p.items.filter(x=>x.id!==i))},
+mark:()=>dlg(`<h2>成本加成算售價</h2><p class="mut">把有填成本的項目，用成本加上這個比例算出報價單價，取整數。</p><form id="mf"><label style="margin-top:12px">加成 %<input id="mk" inputmode="decimal" required></label><label style="margin-top:12px">套用到<select id="mw"><option value="e">只填還沒有單價的項目</option><option value="a">全部有成本的項目</option></select></label><div class="row" style="margin-top:18px"><button class="main">套用</button><button type="button" data-a="shut">取消</button></div></form>`),
+chg(){const p=P();p.changes.unshift({id:id('c'),no:'追'+String(p.changes.length+1).padStart(2,'0'),date:today(),title:'',status:'wait',items:[]});touch();render()},
+cadd(b){P().changes.find(c=>c.id===b.dataset.c).items.push({id:id('i'),sec:'追加工程',name:'',spec:'',unit:'式',qty:null,cost:null,price:null,neg:false});touch();render()},
+cdel(b){const u=P();if(Object.values(D.logs).some(l=>l.pid===u.id&&+l.qty[b.dataset.i]))return toast('這項已有日報紀錄，不能刪除');undoable('已刪除一項',p=>{const c=p.changes.find(c=>c.id===b.dataset.c);c.items=c.items.filter(i=>i.id!==b.dataset.i)})},
+chdel(b){const u=P(),c=u.changes.find(c=>c.id===b.dataset.c);if(c.items.some(i=>Object.values(D.logs).some(l=>l.pid===u.id&&+l.qty[i.id])))return toast('這張單的項目已有日報紀錄，不能刪除');undoable('已刪除追加減單',p=>p.changes=p.changes.filter(c=>c.id!==b.dataset.c))},
+day(b){const n=+b.dataset.n;if(!n)V.day=today();else{const[a,c,d]=V.day.split('-').map(Number);V.day=ds(new Date(a,c-1,d+n))}render()},
+wx(b){const[k,l]=curLog();l.weather=l.weather===b.dataset.w?'':b.dataset.w;save('logs',k);render()},ls(b){V.sec=b.dataset.s;render()},
+crewa(){const[k,l]=curLog();l.crew.push({t:'',n:null});save('logs',k);render()},crewd(b){const[k,l]=curLog();l.crew.splice(+b.dataset.n,1);save('logs',k);render()},
+crewc(){const pv=Object.values(D.logs).filter(l=>l.pid===V.pid&&l.date<V.day&&l.crew.length).sort((a,b)=>a.date<b.date?1:-1)[0];if(!pv)return toast('之前沒有出工紀錄');const[k,l]=curLog();l.crew=clone(pv.crew);save('logs',k);render();toast(`已帶入 ${pv.date} 的出工`)},
+async picd(b){const[k,l]=curLog(),x=l.photos.splice(+b.dataset.n,1)[0];save('logs',k);render();toast('照片已移除',()=>{l.photos.push(x);save('logs',k);render()})},
+ldel(){const k=V.pid+'_'+V.day,l=D.logs[k];delete D.logs[k];V.draft=null;save('logs',k);render();toast('已刪除這天的日報',()=>{D.logs[k]=l;save('logs',k);render()})},
+cpct(){addCl({kind:'pct',pct:null})},cfix(){addCl({kind:'fix',amount:null})},
+preset(b){const v=b.dataset.v.split(',').map(Number),n=v.length;P().claims=v.map((x,i)=>({id:id('q'),name:i?i===n-1?'尾款':`第 ${i+1} 期`:'訂金',kind:'pct',pct:x,status:'draft',date:''}));touch();render()},
+cval(){const p=P(),d=done(p);if(!Object.keys(d).length)return toast('日報還沒有完成數量，無法估驗');if(p.claims.some(c=>c.status==='draft'&&c.kind==='val'))return toast('已有一期估驗還沒請款，請先處理');
+ const pre=p.claims.filter(c=>c.status!=='draft').reduce((a,c)=>a+clAmt(p,c),0),v=valn(p,d,pre,p.ret);if(v.now<=0)return toast(`累計完成 ${fm(v.cum)} 元，未超過已請款 ${fm(pre)} 元，本期沒有可請金額`);
+ const last=p.claims.filter(c=>c.kind==='val').at(-1);p.claims.push({id:id('q'),name:`第 ${p.claims.filter(c=>c.kind==='val').length+1} 次估驗`,kind:'val',status:'draft',date:today(),amount:v.now,val:v,ret:+p.ret||0,cum:d,before:last?.cum||{}, lines:eff(p).filter(i=>+i.qty).map(({id,sec,name,unit,qty,price})=>({id,sec,name,unit,qty,price}))});touch();render();toast(`本期估驗 ${fm(v.now)} 元`)},
+cldel(b){undoable('已刪除一期',p=>p.claims=p.claims.filter(c=>c.id!==b.dataset.i))},
+sadd(){const p=P();p.subs.push({id:id('s'),vendor:'',sec:secsOf(p)[0]||'木作工程',amount:null,paid:null});touch();render()},sdel(b){undoable('已刪除廠商',p=>p.subs=p.subs.filter(s=>s.id!==b.dataset.i))},
+mk(b){go(V.pid,'doc');V.doc=b.dataset.d;V.ref=b.dataset.r;render()},pdf:()=>out('pdf'),xls:()=>out('xls'),
+copy(){const p=clone(P()),n={...p,id:id('p'),name:p.name+'（複製）',demo:false,status:'quote',qdate:today(),start:'',end:'',changes:[],claims:[],subs:[],plan:{}};D.projects[n.id]=n;save('projects',n.id);go(n.id,'info')},
+pdel:()=>dlg(`<h2>刪除「${E(P().name)}」？</h2><p style="margin-top:10px">報價、追加減、請款、發包、日報與照片都會一起刪除，無法復原。</p><div class="row" style="margin-top:18px">${btn('pdel2','確定刪除','main')}${btn('shut','取消')}</div>`),
+async pdel2(){const i=V.pid;shut();for(const k in D.logs)if(D.logs[k].pid===i){for(const x of D.logs[k].photos)as?.delete(x).catch(()=>{});delete D.logs[k];save('logs',k)}delete D.projects[i];save('projects',i);go(null)},
+async backup(){if(!dl)return toast('這台裝置不能存檔');await flush();const ids=[...new Set(Object.values(D.logs).flatMap(l=>l.photos))];toast('正在做備份檔');let miss=0;
+ try{const f=await RZ.pack([['data.json',()=>new Blob([JSON.stringify({app:'rz-gongcheng',v:1,date:today(),projects:D.projects,logs:D.logs,co:D.co})])],...ids.map(i=>['photos/'+i+'.jpg',async()=>{const b=await RZ.assets.blob(i);if(!b)miss++;return b}])]);
+  if(await give('任在工程管理備份_'+today()+'.rzbak',f)){try{localStorage.setItem('rzg-bk',Date.now());localStorage.removeItem('rzg-dirty')}catch{}soft();if(miss)toast(`已備份，但有 ${miss} 張照片讀不到`)}}catch(e){toast('備份沒有做成功，請再試一次')}},
+imp:()=>{IM=null;dlg(`<h2>匯入報價</h2><p class="mut">選 Excel 或 CSV 檔，或從 Excel 複製表格貼上。任在算量器匯出的報價單可以直接選；其他檔案的表頭要有「項目」「數量」。</p><div class="row" style="margin-top:14px"><label class="file">選擇檔案<input type="file" id="xf" accept=".xlsx,.xls,.csv" aria-label="選擇檔案"></label></div><label style="margin-top:12px">或貼上表格<textarea id="xt"></textarea></label><div id="xr" style="margin-top:12px"></div><div class="row" style="margin-top:14px">${btn('imp2','匯入','main')}${btn('shut','取消')}</div>`)},
+imp2(){const r=IM?.res,p=P();if(!r?.items.length)return $('#xr').innerHTML='<p class="red">還沒有可匯入的項目。</p>';const stop=t=>{$('#xe').textContent=t;$('#xe').scrollIntoView?.({block:'nearest'})},cost=IM.as==='c',tg=IM.useRate&&target(p),set=p=>{if(tg)Object.assign(p,tg)};
+ if(IM.mode==='u'){const v=revise(p);if(v.wait)return stop(`還有 ${v.wait} 項沒有選要對到哪一項。`);if(v.err.length)return stop(`「${v.err[0]}」被選了兩次，請改選。`);
+  shut();return undoable(`已更新：改 ${v.chg.length+v.txt.length} 項、新增 ${v.add.length} 項、刪除 ${v.gone.filter(g=>g.drop).length} 項`,p=>{p.items=v.items.map(i=>i.id[0]==='~'?{...i,id:id('i')}:i);set(p)})}
+ const rep=IM.mode==='r';if(rep&&(Object.values(D.logs).some(l=>l.pid===p.id)||p.changes.some(c=>c.items.some(i=>i.ref))))return stop('這個案件已有日報或追加減，不能整份取代，請改用「更新目前報價」。');
+ shut();undoable(`已匯入 ${r.items.length} 項`,p=>{const n=r.items.map(x=>({...x,id:id('i'),...(cost?{cost:x.cost??x.price,price:null}:{})}));p.items=rep?n:[...p.items,...n];set(p)})}};
+function addCl(x){const p=P();p.claims.push({id:id('q'),name:`第 ${p.claims.length+1} 期`,status:'draft',date:'',...x});touch();render()}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&ready)A[b.dataset.a]?.(b)});
+document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='nf'){const p=fix({id:id('p'),name:$('#nn').value.trim(),client:$('#nc').value.trim(),qdate:today()});if(!p.name)return;shut();D.projects[p.id]=p;save('projects',p.id);go(p.id,'quote')}
+  if(e.target.id==='mf'){const m=num($('#mk').value),all=$('#mw').value==='a';if(m==null)return;shut();undoable('已算出售價',p=>{for(const i of p.items)if(i.cost!=null&&(all||i.price==null))i.price=R(i.cost*(1+m/100))})}});
+
+/* ---------- Excel 匯入 ---------- */
+let IM=null;
+const js=u=>new Promise((r,x)=>{const s=document.createElement('script');s.src=u;s.onload=r;s.onerror=x;document.head.append(s)});
+const xl=async()=>{if(!self.XLSX)await js('vendor/xlsx.bundle.js');return XLSX};
+const NAME=/項目|品名|名稱|工項|摘要/, CNO='壹貳參肆伍陸柒捌玖拾一二三四五六七八九十百';
+const HD=[['price',/^(報價|複|合約|契約)?單價|售價/],['cost',/成本/],['qty',/數量/],['unit',/^單位$/],['sec',/^(工程分部|分部|分部工程|工種|工程類別)$/],['zone',/^空間分區$/],['spec',/規格|說明|備註|尺寸|品牌/],['total',/複價|金額|總價|小計/],['no',/^(項次|序號|編號|編碼|代碼)|編號$/],['name',NAME]];
+/* 檔案尾端的費用列：直接工程費、管理費、折讓、稅、總價 */
+const FEE=[['direct',/^(直接工程費(合計)?|工程費(小計|合計))$/],['mg',/^(工程)?管理費[（(]?([\d.]+%)?[)）]?$/],['disc',/^(減：)?(折讓|折扣|優惠折讓|議價折讓)$/],['tax',/^(營業稅|稅金)[（(]?([\d.]+%)?[)）]?$/],['grand',/^(含稅總工程造價([（(]合計[)）])?|含稅(總計|總價|合計)|總工程造價|工程總價|總計|總價)$/]];
+const nv=v=>{let s=String(v??'').trim().replace(/^(NT\$?|新[臺台]幣)\s*/i,'').replace(/元$/,'').replace(/^[−－]/,'-');const n=/^[（(](.+)[)）]$/.exec(s);return n?(x=>x==null?null:-x)(num(n[1])):num(s)};
+const qu=s=>/^(-?[\d,.]+)\s*([\p{L}㎡%].*)$/u.exec(s);
+const secName=s=>s.replace(new RegExp(`^[${CNO}\\d]+(、|[.．](?!\\d))\\s*`),'').slice(0,30);
+/* rows 是逐列的值；cell(r,c) 給 Excel 儲存格，用來讀「顯示文字」（算量器把單位放在數字格式裡） */
+function parse(rows,cell){const T=rows.map(r=>Array.from(r,c=>String(c??'').trim()));let h=-1,m={};
+  for(let i=0;i<T.length;i++){const q={},hs=T[i].map(c=>c.replace(/[\s()（）元]|NT\$?/g,''));hs.forEach((s,j)=>{if(s.length<=12)for(const[k,re]of HD)if(re.test(s)){if(q[k]==null)q[k]=j;break}});
+    if(q.name==null){const j=hs.findIndex((s,j)=>s.length<=12&&NAME.test(s)&&j!==q.qty&&j!==q.price&&j!==q.total);if(j>=0){q.name=j;if(q.no===j)delete q.no;if(q.spec===j){const z=hs.findIndex((s,k)=>k!==j&&s.length<=12&&HD[6][1].test(s)&&!Object.values(q).includes(k));if(z<0)delete q.spec;else q.spec=z}}}
+    if(q.name!=null&&q.qty!=null){h=i;m=q;break}}
+  if(h<0)return{items:[],skip:[],odd:[],bad:[],opts:[],file:{},err:'找不到表頭。請確認有一列同時寫著「項目」和「數量」。'};
+  const rz=T.some(r=>r.some(c=>/^含稅總工程造價/.test(c))),both=m.unit==null&&/單位/.test(T[h][m.qty]);
+  const items=[],skip=[],odd=[],bad=[],opts=[],file={},heads=[];let st=[],sum=false,sub=0,end=false,opt=false;
+  for(let i=h+1;i<T.length;i++){const r=T[i],g=k=>m[k]==null?'':r[m[k]]??'',any=r.find(c=>c),row=i+1;if(!any){opt=false;continue}
+    if(end){if(/^選配／替代方案/.test(any))opt=true;else if(opt&&nv(r[0])!=null&&r[1])opts.push(r[1]);else if(/^報價條款/.test(any))opt=false;if(/^選配|^差價|^序$/.test(any))opt=true;continue}
+    const name=g('name'),no=name?(m.no==null?'':cell?.(i,m.no)?.w?.trim()||g('no')):'',raw=g('qty');let q=nv(raw),u=g('unit');
+    if(name&&/數量/.test(raw)&&NAME.test(name))continue;
+    if(name==='【總表】'){sum=true;continue}if(sum){if(name==='【詳細價目表】')sum=false;continue}
+    if(name.startsWith('└')){sub++;continue}
+    if(!u){const x=q==null?qu(raw):both?qu(cell?.(i,m.qty)?.w?.trim()||''):null;if(x){q??=nv(x[1]);u=x[2].trim()}}
+    const t=nv(g('total')),pr=nv(g('price')),isItem=!!name&&q!=null&&!!u,last=()=>t??nv([...r].reverse().find(c=>nv(c)!=null)),lab=(name||any).replace(/\s/g,'');
+    if(!(rz&&(isItem||no))){const cs=r.map(c=>c.replace(/\s/g,'')),j=cs.findIndex(c=>FEE.some(f=>f[1].test(c)));
+      if(j>=0&&last()!=null){const k=FEE.find(f=>f[1].test(cs[j]))[0],a=last(),pc=/([\d.]+)%/.exec(cs.slice(j).join(' ')),fr=cs.slice(j+1,m.total??-1).map(nv).find(v=>v!=null&&v>=0&&v<1);
+        file[k]=k==='disc'?Math.abs(a):a;if(k==='grand')file.glabel=cs[j];if(k==='mg'||k==='tax'){const v=pc?+pc[1]:!isItem&&fr!=null?+(fr*100).toFixed(4):null;if(v!=null)file[k+'p']=v}
+        skip.push(cs[j].slice(0,20));if(rz&&/^含稅總工程造價/.test(cs[j]))end=true;continue}
+      if(/^[（(]?(小計|合計|總計|總價|稅前|稅後|營業稅|稅金|未稅|含稅|工程管理費|管理費|承上頁|接下頁)/.test(lab)||/(小計|合計)$/.test(lab)){skip.push(lab.slice(0,20));continue}}
+    if(q==null&&!u){
+      if(raw){odd.push({row,t:name||any,w:`數量「${raw.slice(0,12)}」讀不懂`,a:t});continue}
+      if(name&&!pr){while(st.length&&!(no&&st.at(-1).no&&no.startsWith(st.at(-1).no+'.')))st.pop();const x={row,no,s:secName(name),t:name,a:t};heads.push(x);st.push(x)}
+      else if(!name&&nv(any)==null&&(r.filter(c=>c).length===1||new RegExp(`^[${CNO}\\d]+、`).test(any)&&r.every(c=>!c||c===any||nv(c)!=null||/^小計/.test(c)))){const x={row,no:'',s:secName(any),t:any,a:r.filter(c=>c).length===1?null:0};heads.push(x);st=[x]}
+      else odd.push({row,t:name||any,w:'沒有數量和單位',a:t??pr});continue}
+    if(!name){odd.push({row,t:any,w:'沒有名稱',a:t});continue}
+    if(q!=null&&pr!=null&&t!=null&&Math.abs(R(q*pr)-t)>(rz?.5:1.5))bad.push({row,t:name,w:`${fq(q)} × ${fq(pr)} = ${fm(q*pr)}，檔案寫 ${fm(t)}`});else if(pr==null&&t)bad.push({row,t:name,w:`沒有單價，檔案金額 ${fm(t)} 沒有算進來`});
+    let spec=g('spec'),code='';if(rz&&/^[A-Za-z]{0,2}\d{5,}[\w-]*$/.test(spec)){code=spec;spec=''}
+    const zone=g('zone'),col=g('sec').replace(new RegExp(`^[${CNO}\\d.]+_\\s*`),'');st.forEach(x=>x.used=1);
+    const am=t??R((q||0)*(pr||0));for(const z of st)z.sum=(z.sum||0)+am;items.push({sec:col?secName(col):st.at(-1)?.s||'未分類',name,spec:[zone,spec].filter(Boolean).join('｜'),unit:u,qty:q,cost:nv(g('cost')),price:pr,...(no?{no}:{}),...(code?{code}:{}),...(zone?{zone}:{}),_p:st.map(x=>x.s)})}
+  /* 不同大項底下有同名的小項時，前面加上大項名稱，免得混成一個工種 */
+  const by={};for(const x of items)(by[x.sec]??=new Set).add(x._p.join('／'));
+  for(const x of items){if(by[x.sec].size>1&&x._p.length>1)x.sec=x._p.slice(-2).join('／').slice(0,30);x.fsec=x.sec;delete x._p}
+  for(const x of heads)if(!x.used)odd.push({row:x.row,t:x.t,w:x.a?'有金額，沒有數量和單位':'只有文字，沒有數量',a:x.a||null});else if(x.a&&Math.abs(x.a-x.sum)>1.5)odd.push({row:x.row,t:x.t,w:'當成工種標題，但金額和底下工項的合計不同',a:x.a});
+  odd.sort((a,b)=>a.row-b.row);return{items,skip,odd,bad,opts,file,sub,rz}}
+
+/* ---------- 再次匯入：對到原工項 ---------- */
+const nk=s=>String(s??'').normalize('NFKC').replace(/\s/g,'').toLowerCase();
+/* 有日報、追加減或估驗紀錄的工項不能刪 */
+function records(p){const o={},f=(i,t)=>(o[i]??=new Set).add(t);for(const l of Object.values(D.logs))if(l.pid===p.id)for(const k in l.qty)if(+l.qty[k])f(k,'日報');for(const c of p.changes)for(const i of c.items)if(i.ref)f(i.ref,'追加減');for(const c of p.claims)for(const k in c.cum||{})if(+c.cum[k])f(k,'估驗');return o}
+/* O 原工項、N 檔案工項。fsec 是檔案裡的工種名，使用者在這裡改過工種名也對得到。只有對得確定的才放進 m；有兩個以上可能、或可能是改名的放進 ask 給人選 */
+function match(O,N){const K=i=>nk(i.name)+'|'+nk(i.unit),idx=(l,f)=>{const a=new Map;for(const x of l){const k=f(x);if(k!=null)(a.get(k)??a.set(k,[]).get(k)).push(x)}return a};const m=new Map,ask=new Map,used=new Set,S=i=>nk(i.fsec??i.sec),set=(n,o)=>{m.set(n,o);used.add(o)},ro=l=>l.filter(x=>!used.has(x)),rn=l=>l.filter(x=>!m.has(x)),
+    same=(a,b)=>nk(a.no)&&nk(a.no)===nk(b.no)||nk(a.code)&&nk(a.code)===nk(b.code),OK=idx(O,K);
+    for(const[k,n]of idx(N,K)){const o=OK.get(k);if(!o)continue;
+      if(o.length===1&&n.length===1){const[a]=o,[b]=n;if((!nk(a.zone)||!nk(b.zone)||nk(a.zone)===nk(b.zone))&&(S(a)===S(b)||same(a,b)))set(b,a);else ask.set(b,[a]);continue}
+      const pair=(f,one)=>{const A=idx(ro(o),f),B=idx(rn(n),f);for(const[k,a]of A){const b=B.get(k);if(b&&a.length===b.length&&(!one||a.length===1))a.forEach((x,i)=>set(b[i],x))}};
+      const fp=i=>[S(i),nk(i.zone),nk(i.spec),+i.qty,+i.price].join('|');
+      pair(i=>i.no?fp(i)+'|'+nk(i.no):null,1);pair(fp);
+      pair(i=>i.spec?[S(i),nk(i.zone),nk(i.spec)].join('|'):null,1);
+      if(ro(o).length===rn(n).length)pair(i=>i.no?[S(i),nk(i.zone),nk(i.no)].join('|'):null,1);
+      pair(i=>i.zone?[S(i),nk(i.zone)].join('|'):null,1);
+      const l=ro(o);if(l.length)for(const x of rn(n))ask.set(x,l)}
+    const left=ro(O);for(const x of N)if(!m.has(x)&&!ask.has(x)){const l=left.filter(a=>same(a,x)&&S(a)===S(x));if(l.length)ask.set(x,l)}
+    const c={};for(const[n,o]of m){const q=c[n.sec]??={};q[o.sec]=(q[o.sec]||0)+1}
+  return{m,ask,sm:new Map(Object.entries(c).map(([k,v])=>[k,Object.entries(v).sort((a,b)=>b[1]-a[1])[0][0]]))}}
+/* 算出更新後的樣子，只算不存。原工項的 id、工種、成本都保留 */
+function revise(p){const{m,ask,sm}=IM.mt,N=IM.res.items,rc=records(p),cost=IM.as==='c',dn=done(p),ex={},w=cost?'cost':'price',ws=cost?'成本單價':'單價';for(const c of okc(p))for(const i of c.items)if(i.ref)ex[i.ref]=(ex[i.ref]||0)+(+i.qty||0);
+  const out=[],chg=[],add=[],txt=[],used=new Map,err=[];let wait=0;
+  N.forEach((x,n)=>{const pk=IM.pick[n],o=m.get(x)||(pk&&pk!=='new'?p.items.find(i=>i.id===pk):null);if(ask.has(x)&&!pk)wait++;
+    const v=cost?x.cost??x.price:x.price;
+    if(!o){const{cost:c0,price:p0,...y}=x;const i={...y,sec:sm.get(x.sec)??x.sec,id:'~'+n,cost:cost?v:c0,price:cost?null:p0};out.push(i);if(!ask.has(x)||pk)add.push([i,n]);return}
+    if(used.has(o.id))err.push(o.name);used.set(o.id,1);const i={...o};for(const k of['no','code','zone','fsec'])if(x[k])i[k]=x[k];i.name=x.name;if(x.unit)i.unit=x.unit;if(x.spec)i.spec=x.spec;if(x.qty!=null)i.qty=x.qty;if(v!=null)i[w]=v;if(!cost&&x.cost!=null)i.cost=x.cost;out.push(i);
+    const d=[];if(nk(i.name)!==nk(o.name))d.push(`名稱：${o.name} → ${i.name}`);if(nk(i.unit)!==nk(o.unit))d.push(`單位：${o.unit||'空白'} → ${i.unit||'空白'}`);if(+i.qty!==+o.qty)d.push(`數量：${fq(o.qty)} → ${fq(i.qty)}`);if((i[w]??null)!==(o[w]??null))d.push(`${ws}：${o[w]==null?'空白':fq(o[w])} → ${fq(i[w])}`);
+    const war=[];if(v==null&&o[w]!=null)war.push(`檔案沒有${ws}，保留原本的 ${fq(o[w])}`);if(x.qty==null&&o.qty!=null)war.push('檔案沒有數量，保留原本的');if((dn[o.id]||0)>(+i.qty||0)+(ex[o.id]||0)+1e-9)war.push(`日報已完成 ${fq(dn[o.id])}，超過新數量`);if(!cost&&(i.price??null)!==(o.price??null)&&rc[o.id]?.has('追加減'))war.push('追加減單用的還是舊單價');
+    if(d.length||war.length)chg.push([i,d,war]);else if((i.spec||'')!==(o.spec||''))txt.push(i)});
+  const pend=new Set;N.forEach((x,n)=>{if(ask.has(x)&&!IM.pick[n])for(const o of ask.get(x))pend.add(o.id)});
+  const gone=p.items.filter(i=>!used.has(i.id)&&!pend.has(i.id)).map(i=>({i,rec:[...(rc[i.id]||[])],drop:!rc[i.id]&&(IM.drop[i.id]??!!(i.no||i.code))}));
+  for(const g of gone)if(!g.drop)out.push(g.i);return{items:out,chg,add,txt,gone,wait,err,same:used.size-chg.length-txt.length}}
+
+/* ---------- 匯入畫面 ---------- */
+const has=p=>Object.values(D.logs).some(l=>l.pid===p.id)||p.changes.length||p.claims.length;
+function setRes(r){const p=P(),mt=match(p.items,r.items);IM.res=r;IM.mt=mt;IM.pick={};IM.drop={};IM.as='p';IM.mode=p.items.length&&(mt.m.size+mt.ask.size)*2>=r.items.length&&r.items.length?'u':'a';
+  IM.useRate=!has(p);showImp()}
+/* 檔案的管理費、折讓、稅和案件設定不同時，要改成什麼。加在後面時折讓相加；當成本匯入時不動 */
+function target(p){const f=IM.res.file,o={};if(IM.as==='c')return null;if(f.mgp!=null&&f.mgp!==(+p.mgmt||0))o.mgmt=f.mgp;if(f.taxp!=null&&f.taxp!==(+p.tax||0))o.tax=f.taxp;
+  if(f.disc!=null){const d=f.disc+(IM.mode==='a'&&p.items.length?dsc(p):0);if(d!==dsc(p))o.disc=d}return Object.keys(o).length?o:null}
+const lst=(t,l,red)=>l.length?`<details class="im"><summary class="${red?'red':''}">${t}</summary><ul>${l.slice(0,300).map(x=>`<li>${x}</li>`).join('')}${l.length>300?`<li>還有 ${l.length-300} 項沒有列出</li>`:''}</ul></details>`:'';
+const odt=x=>`第 ${x.row} 列　${E(x.t.slice(0,40))}<br><span class="mut">${E(x.w)}${x.a?`，金額 ${fm(x.a)}`:''}</span>`, itx=i=>`${E(i.sec)}：${E(i.name)}　${i.qty==null?'沒有數量':fq(i.qty)} ${E(i.unit)}${i.price!=null?` × ${fq(i.price)}`:''}`;
+function showImp(){const r=IM.res,p=P(),tg=target(p);$('#xr').innerHTML=`${IM.sheets?.length>1?`<label>工作表<select id="xs">${IM.sheets.map((n,i)=>`<option value="${i}" ${i===IM.i?'selected':''}>${E(n)}（${IM.all[i].items.length} 項）</option>`).join('')}</select></label>`:''}${r.err?`<p class="red" style="margin-top:8px">${r.err}</p>`:`<p style="margin-top:8px"><b>讀到 ${r.items.length} 項、${new Set(r.items.map(i=>i.sec)).size} 個工種${r.rz?'（任在算量器報價單）':''}</b></p>
+${lst(`${r.bad.length} 項的金額和檔案對不上`,r.bad.map(odt),1)}${lst(`${r.odd.length} 列沒有匯入，請看一下`,r.odd.map(odt),r.odd.some(x=>x.a))}
+${r.skip.length||r.sub||r.opts.length?`<p class="mut" style="margin-top:6px">${[r.skip.length&&`小計、合計和費用 ${r.skip.length} 列不當工項（${E([...new Set(r.skip)].slice(0,5).join('、'))}）`,r.sub&&`工料細項 ${r.sub} 列已含在單價裡，不另外計價`,r.opts.length&&`選配 ${r.opts.length} 項不在總價裡，沒有匯入（${E(r.opts.slice(0,3).join('、'))}）`].filter(Boolean).join('。')}。</p>`:''}
+<div class="grid" style="margin-top:10px"><label>檔案裡的單價是<select id="xk"><option value="p">報價單價</option><option value="c" ${IM.as==='c'?'selected':''}>成本單價</option></select></label><label>匯入方式<select id="xw">${[['a','加在後面'],...(p.items.length?[['u','更新目前報價（保留日報和追加減）']]:[]),['r','取代目前報價']].map(([k,t])=>`<option value="${k}" ${IM.mode===k?'selected':''}>${t}</option>`).join('')}</select></label></div>
+${tg?`<label class="ck"><input type="checkbox" id="xp" ${IM.useRate?'checked':''}><span>案件設定改用檔案的數字：${[tg.mgmt!=null&&`管理費 ${fq(p.mgmt)}% → ${fq(tg.mgmt)}%`,tg.disc!=null&&`折讓 ${fm(dsc(p))} → ${fm(tg.disc)} 元`,tg.tax!=null&&`營業稅 ${fq(p.tax)}% → ${fq(tg.tax)}%`].filter(Boolean).join('、')}${has(p)?'<br><span class="mut">這個案件已有日報、追加減或請款，改了會影響還沒請款的金額，管理費和營業稅也會影響追加減，所以先不勾。</span>':''}</span></label>`:''}<div id="xu"></div><div id="xg"></div><div id="xm"></div>`}`;
+  $('[data-a=imp2]').textContent=IM.mode==='u'?'套用更新':'匯入';if(!r.err){showUpd();showSum()}}
+function showUpd(){const p=P(),e=$('#xu');if(IM.mode!=='u')return e.innerHTML='';const{ask,m}=IM.mt,N=IM.res.items,v=IM.rv=revise(p),free=p.items.filter(i=>![...m.values()].includes(i)),opt=(i)=>`<option value="${E(i.id)}">原：${itx(i)}</option>`;
+  const near=(x,l)=>[...l].sort((a,b)=>(nk(b.sec)===nk(x.sec))-(nk(a.sec)===nk(x.sec))).slice(0,30);
+  const pick=(x,n,c)=>`<div style="padding:8px 0;border-bottom:1px solid var(--line)"><b style="font-size:15px">${itx(x)}</b><select data-pk="${n}" aria-label="${E(x.name)} 對到哪一項" style="margin-top:4px">${c?`<option value="">請選擇</option>${c.map(opt).join('')}<option value="new">都不是，當成新工項</option>`:`<option value="new">當成新工項</option>${near(x,free).map(opt).join('')}`}</select></div>`;
+  const q=N.map((x,n)=>[x,n]).filter(([x])=>ask.has(x));
+  e.innerHTML=`<div class="box"><b>和目前報價比對</b><p class="mut">${v.same+v.txt.length} 項數量單價沒變${v.txt.length?`（其中 ${v.txt.length} 項只更新規格文字）`:''}。工種名稱和成本維持你現在的。</p>
+${q.length?`<p class="red" style="margin-top:8px">${q.length} 項無法確定對到哪一項，請你選</p>${q.map(([x,n])=>pick(x,n,ask.get(x))).join('')}`:''}
+${v.chg.length?`<details class="im" open><summary>${v.chg.length} 項有變動</summary><ul>${v.chg.slice(0,300).map(([i,d,w])=>`<li>${E(i.sec)}：<b>${E(i.name)}</b><br>${d.map(E).join('；')}${w.length?`<br><span class="red">${w.map(E).join('；')}</span>`:''}</li>`).join('')}${v.chg.length>300?`<li>還有 ${v.chg.length-300} 項沒有列出</li>`:''}</ul></details>`:''}
+${v.add.length?`<details class="im" open><summary>${v.add.length} 項是新工項</summary><div class="sc">${v.add.filter(([,n])=>!ask.has(N[n])).slice(0,300).map(([i,n])=>free.length?pick(N[n],n):`<p style="font-size:14px;padding:6px 0;border-bottom:1px solid var(--line)">${itx(i)}</p>`).join('')}</div></details>`:''}</div>`}
+function showGone(){const g=IM.mode==='u'?IM.rv.gone:[];$('#xg').innerHTML=g.length?`<div class="box"><b>${g.length} 項在新檔案裡找不到</b><p class="mut">打勾的會刪除。有紀錄的不能刪，會照原樣留著；要減掉請開減帳單。</p><div class="sc">${g.map(({i,rec,drop})=>`<label class="ck"><input type="checkbox" data-dp="${E(i.id)}" ${drop?'checked':''} ${rec.length?'disabled':''}><span>${itx(i)}${rec.length?`<br><span class="red">有${rec.join('、')}紀錄，保留</span>`:!i.no&&!i.code?'<br><span class="mut">沒有項次，可能是你自己加的，先保留</span>':''}</span></label>`).join('')}</div></div>`:''}
+function showSum(){const p=P(),r=IM.res,f=r.file,u=IM.mode==='u';if(u)IM.rv=revise(p);showGone();if(u&&IM.rv.wait)return $('#xm').innerHTML=`<p class="red" style="margin-top:12px">上面還有 ${IM.rv.wait} 項要選，選完才會算出更新後的金額。</p><p id="xe" class="red" role="alert"></p>`;const ls=u?IM.rv.items:r.items,cost=IM.as==='c',tg=target(p),q=IM.useRate&&tg?{...p,...tg}:p,part=IM.mode==='a'&&p.items.length,dd=IM.useRate&&f.disc!=null?f.disc:part?0:dsc(p),t=cost&&!u?calc(r.items.reduce((a,i)=>a+R((+i.qty||0)*(+(i.cost??i.price)||0)),0),q):tot(ls,q,dd);
+  const L=[];if(cost)L.push([u?'更新後成本合計':'成本合計',f.direct,u?ls.reduce((a,i)=>a+cst(i),0):t.direct]);else{L.push(['工程費小計',f.direct,t.direct]);if(f.disc||dd)L.push(['折讓',f.disc??null,dd]);L.push(['含稅總計',f.grand!=null&&/含稅|造價/.test(f.glabel)?f.grand:null,t.total]);if(f.grand!=null&&!/含稅|造價/.test(f.glabel))L.push([`檔案的「${f.glabel}」`,f.grand,[t.direct,t.sub,t.total].find(x=>Math.abs(x-f.grand)<1)??t.direct])}
+  const off=L.some(([,a,b])=>a!=null&&Math.abs(a-b)>=.5),kp=u?IM.rv.gone.filter(g=>!g.drop):[],ka=kp.reduce((a,g)=>a+amt(g.i),0),why=[];
+  if(!cost){if(f.disc!=null&&f.disc!==dd)why.push('折讓和檔案不同');if(kp.length)why.push(`保留了 ${kp.length} 項檔案沒有的工項，共 ${fm(ka)} 元`);if(tg&&!IM.useRate&&(tg.mgmt!=null||tg.tax!=null))why.push('管理費或營業稅的比例和檔案不同');if(r.bad.length)why.push(`${r.bad.length} 項的金額和檔案對不上`);const oa=r.odd.reduce((a,x)=>a+(x.a||0),0);if(oa)why.push(`沒有匯入的列共 ${fm(oa)} 元`);if(!r.rz&&f.mg!=null&&f.mgp==null)why.push(`檔案的管理費 ${fm(f.mg)} 元請在案件設定填比例`)}
+  $('#xm').innerHTML=`<div class="box"><b>${u?'更新後的金額':'金額核對'}</b><table class="tb"><tr><th></th><th>檔案</th><th>${u?'更新後':'讀到'}</th><th>差額</th></tr>${L.map(([a,b,c])=>`<tr><td>${E(a)}</td><td>${b==null?'沒寫':fm(b)}</td><td><b>${fm(c)}</b></td><td>${b==null?'':Math.abs(c-b)<.5?'相符':`<span class="red">${c>b?'多':'少'} ${fm(Math.abs(c-b))}</span>`}</td></tr>`).join('')}</table>${why.length&&off?`<p class="red" style="font-size:14px;margin-top:6px">${E(why.join('。'))}。</p>`:off?'<p class="red" style="font-size:14px;margin-top:6px">金額和檔案不同，請對一下原檔再匯入。</p>':''}</div><p id="xe" class="red" role="alert"></p>`}
+$('#dlg').addEventListener('change',async e=>{const t=e.target;if(t.id==='xs'){IM.i=+t.value;setRes(IM.all[IM.i])}
+  if(t.id==='xw'){IM.mode=t.value;showImp()}if(t.id==='xk'){IM.as=t.value;showImp()}if(t.id==='xp'){IM.useRate=t.checked;showSum()}
+  if(t.dataset.pk!=null){IM.pick[t.dataset.pk]=t.value;showSum()}if(t.dataset.dp!=null){IM.drop[t.dataset.dp]=t.checked;showSum()}
+  if(t.id==='xf'&&t.files[0]){$('#xr').textContent='讀取中';try{const f=t.files[0];let sheets,all;
+    if(/\.csv$/i.test(f.name)){sheets=[f.name];all=[parse(split(await csv(f),','))]}
+    else{const X=await xl(),wb=X.read(await f.arrayBuffer(),{type:'array'});sheets=wb.SheetNames;all=sheets.map(n=>{const s=wb.Sheets[n];if(!s['!ref'])return parse([]);const o=X.utils.decode_range(s['!ref']);o.s={r:0,c:0};return parse(X.utils.sheet_to_json(s,{header:1,raw:true,defval:'',range:o}),(r,c)=>s[X.utils.encode_cell({r,c})])})}
+    let i=0;all.forEach((a,k)=>{if(a.items.length>all[i].items.length)i=k});IM={sheets,all,i};setRes(all[i])}catch(x){IM=null;$('#xr').innerHTML='<p class="red">這個檔案讀不到，請另存成 .xlsx 再試，或直接複製貼上。</p>'}}});
+async function csv(f){const b=await f.arrayBuffer();try{return new TextDecoder('utf-8',{fatal:true}).decode(b)}catch{return new TextDecoder('big5').decode(b)}}
+/* 引號裡可以有逗號、換行；一般貼上（Tab 分隔）只在格子開頭是引號而且有成對時才當引號 */
+function split(s,d){const o=[];let r=[],i=0;s=s.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n');const n=s.length;
+  while(i<=n){let v;const x=s[i]==='"'&&/^"((?:[^"]|"")*)"(?=[\t,\n]|$)/.exec(s.slice(i,i+20000));if(x&&(i+x[0].length===n||s[i+x[0].length]===d||s[i+x[0].length]==='\n')){v=x[1].replace(/""/g,'"');i+=x[0].length}else{let j=i;while(j<n&&s[j]!==d&&s[j]!=='\n')j++;v=s.slice(i,j);i=j}
+    r.push(v);if(s[i]!==d){o.push(r);r=[]}i++}return o}
+$('#dlg').addEventListener('input',e=>{if(e.target.id==='xt'&&e.target.value.trim()){const s=e.target.value;IM={};setRes(parse(split(s,s.includes('\t')?'\t':',')))}});
+async function restore(f){if(!f)return;let j,zip=null;try{if(await f.slice(0,2).text()==='PK'){zip=await RZ.unpack(f);j=JSON.parse(await(await zip.get('data.json')()).text())}else j=JSON.parse(await f.text());if(!j.projects||!j.logs)throw 0}catch(e){return toast('這不是本程式的備份檔，或檔案不完整')}
+  const good=o=>Object.entries(o).filter(([k,v])=>/^[\w-]+$/.test(k)&&v&&typeof v==='object'),ps=good(j.projects),ls=good(j.logs).filter(([,l])=>l.pid&&l.date),pn=zip?zip.size-1:0;
+  dlg(`<h2>還原 ${ps.length} 個案件？</h2><p style="margin-top:10px">共 ${ls.length} 天日報、${pn} 張照片。備份裡相同的案件與日報會蓋掉目前內容，其他案件保留。</p><p id="rm" class="red" style="margin-top:8px"></p><div class="row" style="margin-top:16px"><button class="main" id="ry">還原</button>${btn('shut','取消')}</div>`);
+  $('#ry').onclick=async()=>{const b=$('#ry');b.disabled=true;let n=0,lost=0;try{const have=new Set(await RZ.assets.ids());
+    if(zip)for(const[k,get]of zip){const m=/^photos\/([\w-]+)\.jpg$/.exec(k);if(!m)continue;await RZ.assets.upload(await get(),m[1]);have.add(m[1]);$('#rm').textContent=`正在還原照片 ${++n}／${pn}`}
+    for(const[i,p]of ps){D.projects[i]=fix({...p,id:i});save('projects',i)}
+    for(const[i,l]of ls){const ph=(l.photos||[]).filter(x=>have.has(x)||(lost++,false));D.logs[i]={qty:{},crew:[],...l,photos:ph};save('logs',i)}
+    if(j.co){Object.assign(D.co,j.co);save('co')}shut();render();toast(lost?`已還原，有 ${lost} 張照片不在備份檔裡`:'已還原')}catch(e){b.disabled=false;$('#rm').textContent=e?.code==='quota_exceeded'?'手機空間不夠，還原停在一半。清出空間後再按一次。':'還原失敗，請再按一次。'}}}
+
+/* ---------- 文件：同一份資料畫預覽、PDF 與 Excel ---------- */
+function docList(p){return[['quote','報價單'],...p.changes.map(c=>['change|'+c.id,`追加減單 ${c.no}`]),...p.claims.flatMap(c=>[['claim|'+c.id,`請款單 ${c.name}`],...(c.kind==='val'?[['val|'+c.id,`估驗明細 ${c.name}`]]:[])]),...Object.values(D.logs).filter(l=>l.pid===p.id).map(l=>l.date).sort().reverse().map(d=>['log|'+d,`施工日報 ${d}`])]}
+function build(p){const c=D.co,meta=[['案名',p.name],['業主',p.client],['工地',p.addr]],ref=V.ref,b={co:c,title:'',meta,cols:[],rows:[],sums:[],notes:[],sign:['業主確認','承攬廠商'],photos:[]};
+  const C=(t,w,a='l',k)=>({t,w,a,k}),list=(items,f)=>{let n=0;for(const s of[...new Set(items.map(i=>i.sec||'未分類'))]){b.rows.push({s});for(const i of items.filter(i=>(i.sec||'未分類')===s))b.rows.push(f(i,++n))}},S=t=>[['工程費小計',t.direct],[`工程管理費 ${fq(p.mgmt)}%`,t.mg],...(t.disc?[['減：折讓',-t.disc]]:[]),[`營業稅 ${fq(p.tax)}%`,t.tax],['含稅總計',t.total]];
+  const qc=[C('項次',.06,'c'),C('項目',.27),C('規格說明',.25),C('單位',.07,'c'),C('數量',.1,'r','q'),C('單價',.11,'r','m'),C('金額',.14,'r','amt')],qr=(i,n)=>[n,i.name,i.spec,i.unit,+i.qty||0,i.price,amt(i)];
+  if(V.doc==='quote'){b.title='工程報價單';meta.push(['報價日期',p.qdate]);b.cols=qc;list(p.items,qr);b.sums=S(btot(p));b.notes=[p.note,c.terms].filter(Boolean)}
+  if(V.doc==='change'){const x=p.changes.find(x=>x.id===ref);if(!x)return null;b.title='追加減帳單';meta.push(['單號',x.no],['日期',x.date]);b.cols=qc;list(x.items,qr);b.sums=S(tot(x.items,p));b.notes=[x.title&&'說明：'+x.title].filter(Boolean)}
+  if(V.doc==='claim'){const x=p.claims.find(x=>x.id===ref);if(!x)return null;const m=M(p),a=clAmt(p,x),pre=p.claims.slice(0,p.claims.indexOf(x)).filter(y=>y.status!=='draft').reduce((s,y)=>s+clAmt(p,y),0),net=R(a/(1+(+p.tax||0)/100));b.title='工程請款單';meta.push(['期別',x.name],['請款日期',x.date]);b.cols=[C('摘要',.66),C('含稅金額',.34,'r','m')];b.rows=[['原合約總價',m.base.total],['已確認追加減',m.total-m.base.total],['合約現值',m.total],['本期以前已請款',pre],[`本期請款：${x.name}${x.kind==='pct'?`（原合約 ${fq(x.pct)}%）`:x.kind==='val'?'（依完成數量估驗）':''}`,a],['本期請款後餘額',m.total-pre-a]];b.sums=[['未稅金額',net],['營業稅',a-net],['本期請款（含稅）',a]];b.notes=[c.bank&&'匯款資訊：'+c.bank].filter(Boolean)}
+  if(V.doc==='val'){const x=p.claims.find(x=>x.id===ref);if(!x)return null;b.title='估驗計價明細表';meta.push(['期別',x.name],['估驗日期',x.date]);b.cols=[C('項次',.06,'c'),C('項目',.25),C('單位',.07,'c'),C('合約數量',.11,'r','q'),C('前期累計',.11,'r','q'),C('本期完成',.11,'r','q'),C('累計完成',.11,'r','q'),C('單價',.08,'r','m'),C('累計金額',.1,'r','m')];const cap=(i,v)=>+i.qty<0?+i.qty:Math.min(v||0,+i.qty);list(x.lines,(i,n)=>{const a=cap(i,x.before[i.id]),z=cap(i,x.cum[i.id]);return[n,i.name,i.unit,+i.qty,a,z-a,z,i.price,R(z*(+i.price||0))]});b.sums=[[`累計完成（含管理費與稅${x.val.disc?`，已扣折讓 ${fm(x.val.disc)}`:''}）`,x.val.cum],[`減：保留款 ${fq(x.ret)}%`,-x.val.keep],['減：前期已請款',-x.val.prev],['本期請款（含稅）',x.amount]]}
+  if(V.doc==='log'){const l=D.logs[p.id+'_'+ref];if(!l)return null;const ls=eff(p),d=done(p,ref),bf=done(p,ref,ref);b.title='施工日報';meta.push(['日期',`${ref}（${'日一二三四五六'[new Date(...ref.split('-').map((v,i)=>v-(i===1))).getDay()]}）`],['天氣',l.weather],['累計進度',pc(prog(ls,d))]);b.cols=[C('項次',.07,'c'),C('今日完成工項',.39),C('單位',.08,'c'),C('合約數量',.12,'r','q'),C('今日完成',.12,'r','q'),C('累計完成',.12,'r','q'),C('完成率',.1,'r')];list(ls.filter(i=>+l.qty[i.id]),(i,n)=>[n,i.name,i.unit,+i.qty,+l.qty[i.id],(bf[i.id]||0)+ +l.qty[i.id],pc(d[i.id]/i.qty)]);const cr=l.crew.filter(x=>x.t||x.n);b.notes=[cr.length&&`出工：${cr.map(x=>`${x.t} ${x.n||0} 人`).join('、')}，共 ${cr.reduce((a,x)=>a+(+x.n||0),0)} 人`,l.note&&'施工說明：'+l.note,l.todo&&'待辦事項：'+l.todo].filter(Boolean);b.photos=l.photos;b.sign=['工地負責人','業主或監工']}
+  return b}
+async function draw(b){const W=1400,H=1980,m=80,Z=1.3,ps=[];let c,x,y;const F=(z,w=400)=>x.font=`${w} ${z}px "PingFang TC","Noto Sans TC","Noto Sans CJK TC","Microsoft JhengHei",sans-serif`;
+  const wrap=(t,w)=>{const r=[];for(const l of String(t??'').split('\n')){let s='';for(const k of l.match(/[\x21-\x7e]+|[\s\S]/gu)||['']){if(x.measureText(s+k).width<=w)s+=k;else if(x.measureText(k).width>w){for(const q of k){if(x.measureText(s+q).width>w){r.push(s);s=''}s+=q}}else{r.push(s);s=k.trimStart()}}r.push(s)}return r};
+  const page=()=>{c=document.createElement('canvas');c.width=W*Z;c.height=H*Z;x=c.getContext('2d');x.scale(Z,Z);x.fillStyle='#fff';x.fillRect(0,0,W,H);x.fillStyle='#1d1b18';x.textBaseline='middle';ps.push(c);y=m},need=(h,cb)=>{if(y+h>H-m-40){page();cb?.()}},line=(a,w=2,s='#1d1b18')=>{x.fillStyle=s;x.fillRect(m,a,W-2*m,w);x.fillStyle='#1d1b18'};
+  page();F(34,700);x.fillText(b.co.name||'',m,y+20);F(22);x.textAlign='right';x.fillText([b.co.tid&&'統編 '+b.co.tid,b.co.tel,b.co.addr].filter(Boolean).join('　'),W-m,y+20);x.textAlign='left';y+=70;line(y,5);y+=30;F(58,800);x.fillText(b.title,m,y+40);y+=105;
+  F(25);const mt=b.meta.filter(v=>v[1]);for(let i=0;i<mt.length;i+=2){const h=[0,1].map(k=>mt[i+k]?wrap(mt[i+k][1],(W-2*m)/2-170):[]);h.forEach((l,k)=>{const X=m+k*(W-2*m)/2;if(!l.length)return;F(25,700);x.fillText(mt[i+k][0],X,y+18);F(25);l.forEach((t,n)=>x.fillText(t,X+130,y+18+n*36))});y+=Math.max(...h.map(l=>l.length))*36+8}y+=16;
+  const TW=W-2*m,xs=[];let q=m;for(const k of b.cols){xs.push(q);q+=k.w*TW}
+  const val=(v,k)=>typeof v!=='number'?v??'':k.k==='q'?fq(v):k.k?fm(v):v,put=(t,k,i,Y)=>{const w=k.w*TW;x.textAlign=k.a==='r'?'right':k.a==='c'?'center':'left';x.fillText(t,k.a==='r'?xs[i]+w-10:k.a==='c'?xs[i]+w/2:xs[i]+10,Y);x.textAlign='left'};
+  const hd=()=>{x.fillStyle='#ecd6ae';x.fillRect(m,y,TW,54);x.fillStyle='#1d1b18';F(23,700);b.cols.forEach((k,i)=>put(k.t,k,i,y+28));y+=54;F(23)};hd();
+  b.rows.forEach((r,ri)=>{if(r.s!=null){need(110,hd);F(24,700);x.fillText(r.s,m+10,y+28);y+=54;line(y-1,2);F(23);return}const ls=r.map((v,i)=>wrap(val(v,b.cols[i]),b.cols[i].w*TW-20)),h=Math.max(...ls.map(l=>l.length))*32+20;need(h,hd);ls.forEach((l,i)=>l.forEach((t,n)=>put(t,b.cols[i],i,y+26+n*32)));y+=h;line(y-1,1,'#cfc8bc')});
+  if(!b.rows.length){x.fillText('沒有項目',m+10,y+30);y+=60}
+  if(b.sums.length){y+=24;need(b.sums.length*50+30);b.sums.forEach((s,i)=>{const L=i===b.sums.length-1;F(L?32:25,L?800:400);x.fillText(s[0],W-m-720,y+26);x.textAlign='right';x.fillText(fm(s[1]),W-m-10,y+26);x.textAlign='left';y+=L?62:48;x.fillStyle='#1d1b18';x.fillRect(W-m-720,y-4,720,L?4:1)})}
+  y+=30;F(24);for(const n of b.notes){for(const l of wrap(n,TW)){need(40,()=>F(24));x.fillText(l,m,y+18);y+=38}y+=8}
+  need(130);y+=20;b.sign.forEach((s,i)=>{const X=m+i*TW/2;F(24);x.fillText(s,X,y+20);x.fillRect(X,y+95,TW/2-50,2)});y+=100;
+  let miss=0;if(b.photos.length){let k=0;for(const i of b.photos){try{const im=await createImageBitmap(await RZ.assets.blob(i));if(k%6===0){page();F(34,700);x.fillText('工地照片',m,y+20)}const w=TW/2-20,h=520,X=m+(k%2)*(TW/2+20),Y=m+70+Math.floor(k%6/2)*(h+30),s=Math.min(w/im.width,h/im.height);x.drawImage(im,X+(w-im.width*s)/2,Y+(h-im.height*s)/2,im.width*s,im.height*s);k++}catch{miss++}}}
+  ps.forEach((c,i)=>{x=c.getContext('2d');F(20);x.fillStyle='#66605a';x.textAlign='center';x.fillText(`第 ${i+1} 頁，共 ${ps.length} 頁`,W/2,H-70)});ps.miss=miss;return ps}
+let pvn=0;async function preview(){const n=++pvn,b=build(P()),pv=$('#pv');if(!b){V.doc='quote';V.ref=null;return render()}const ps=await draw(b);if(n!==pvn)return;pv.replaceChildren(...ps);if(ps.miss)pv.insertAdjacentHTML('afterbegin',`<p class="red">${ps.miss} 張照片無法放進文件。</p>`)}
+function pdf(ps){const en=new TextEncoder,parts=[],off=[];let len=0;const w=d=>{const u=typeof d==='string'?en.encode(d):d;parts.push(u);len+=u.length},ob=(n,f)=>{off[n]=len;w(`${n} 0 obj\n`);f();w('\nendobj\n')};
+  w('%PDF-1.4\n');ob(1,()=>w('<</Type/Catalog/Pages 2 0 R>>'));ob(2,()=>w(`<</Type/Pages/Count ${ps.length}/Kids[${ps.map((_,i)=>`${3+i*3} 0 R`).join(' ')}]>>`));
+  ps.forEach((c,i)=>{const n=3+i*3,j=Uint8Array.from(atob(c.toDataURL('image/jpeg',.88).split(',')[1]),k=>k.charCodeAt(0)),s='q 595.28 0 0 841.89 0 0 cm /I Do Q';ob(n,()=>w(`<</Type/Page/Parent 2 0 R/MediaBox[0 0 595.28 841.89]/Resources<</XObject<</I ${n+1} 0 R>>>>/Contents ${n+2} 0 R>>`));ob(n+1,()=>{w(`<</Type/XObject/Subtype/Image/Width ${c.width}/Height ${c.height}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${j.length}>>stream\n`);w(j);w('\nendstream')});ob(n+2,()=>w(`<</Length ${s.length}>>stream\n${s}\nendstream`))});
+  const x=len,N=off.length;w(`xref\n0 ${N}\n0000000000 65535 f \n${off.slice(1).map(o=>String(o).padStart(10,'0')+' 00000 n \n').join('')}trailer<</Size ${N}/Root 1 0 R>>\nstartxref\n${x}\n%%EOF`);return new Blob(parts,{type:'application/pdf'})}
+async function xlsx(b){const X=await xl(),A=[],n=b.cols.length,ft={name:'Microsoft JhengHei',sz:10},cell=(v,s={})=>({t:typeof v==='number'?'n':'s',v:v??'',s:{font:ft,alignment:{vertical:'center',wrapText:true},...s}}),bd={bottom:{style:'thin',color:{rgb:'CFC8BC'}}},mg=[],full=(v,s)=>{mg.push({s:{r:A.length,c:0},e:{r:A.length,c:n-1}});A.push([cell(v,s)])};
+  full([b.co.name,b.co.tid&&'統編 '+b.co.tid,b.co.tel,b.co.addr].filter(Boolean).join('　'));full(b.title,{font:{...ft,sz:20,bold:true}});for(const[k,v]of b.meta)if(v)full(`${k}：${v}`);A.push([]);
+  A.push(b.cols.map(c=>cell(c.t,{font:{...ft,bold:true},fill:{fgColor:{rgb:'ECD6AE'}},alignment:{horizontal:'center',vertical:'center'}})));const hr=A.length,ac=b.cols.findIndex(c=>c.k==='amt'),first=A.length+1;
+  for(const r of b.rows){if(r.s!=null){full(r.s,{font:{...ft,bold:true}});continue}const R1=A.length+1;A.push(r.map((v,i)=>{const c=b.cols[i],z=cell(v,{border:bd,alignment:{vertical:'center',wrapText:true,horizontal:c.a==='r'?'right':c.a==='c'?'center':'left'},numFmt:c.k==='q'?'#,##0.###':c.k?'#,##0':'General'});if(i===ac)z.f=`ROUND(E${R1}*F${R1},0)`;return z}))}
+  const last=A.length,s0=A.length+1;b.sums.forEach((s,i)=>{const L=i===b.sums.length-1,r=Array.from({length:n},()=>cell(''));const f={font:{...ft,bold:L,sz:L?13:11}};if(n>2){r[n-3]=cell(s[0],{...f,alignment:{horizontal:'right'}});mg.push({s:{r:A.length,c:n-3},e:{r:A.length,c:n-2}})}else r[n-2]=cell(s[0],f);r[n-1]=cell(s[1],{...f,numFmt:'#,##0',alignment:{horizontal:'right'}});
+    if(ac>=0){const p=P();const e=s0+b.sums.length-3,f=[`SUM(G${first}:G${last})`,`ROUND(G${s0}*${+p.mgmt||0}/100,0)`,...(b.sums.length>4?[null]:[]),`ROUND(SUM(G${s0}:G${e})*${+p.tax||0}/100,0)`,`SUM(G${s0}:G${e+1})`][i];if(f)r[n-1].f=f}A.push(r)});
+  A.push([]);for(const t of b.notes)full(t,{font:ft,alignment:{wrapText:true,vertical:'top'}});
+  const w=X.utils.aoa_to_sheet([]);A.forEach((r,i)=>r.forEach((c,j)=>w[X.utils.encode_cell({r:i,c:j})]=c));w['!ref']=X.utils.encode_range({s:{r:0,c:0},e:{r:A.length-1,c:n-1}});w['!merges']=mg;w['!margins']={left:.4,right:.4,top:.5,bottom:.5,header:.2,footer:.2};w['!cols']=b.cols.map(c=>({wch:Math.max(5,R(c.w*84))}));w['!rows']=A.map((r,i)=>r.length===1&&i>last?{hpt:18*Math.max(1,Math.ceil(String(r[0].v).length/45)+(String(r[0].v).split('\n').length-1))}:i===1?{hpt:32}:{});
+  const wb=X.utils.book_new();X.utils.book_append_sheet(wb,w,b.title);return new Blob([X.write(wb,{type:'array',bookType:'xlsx'})])}
+async function give(filename,data){try{await dl.save({filename,data});toast('檔案已送出');return true}catch(e){toast(e?.code==='declined'?'已取消':'檔案沒有存成功，請再試一次');return false}}
+async function out(k){const p=P(),b=build(p),nm=`${b.title}_${p.name}${V.ref?'_'+(V.doc==='log'?V.ref:(p.claims.find(c=>c.id===V.ref)?.name||p.changes.find(c=>c.id===V.ref)?.no||'')):''}`.replace(/[^\p{L}\p{N}._ -]/gu,'');toast('產生檔案中');try{const f=k==='pdf'?pdf(await draw(b)):await xlsx(b);await give(nm+(k==='pdf'?'.pdf':'.xlsx'),f)}catch(e){toast('檔案產生失敗，請再試一次')}}
+
+/* ---------- 啟動 ---------- */
+(async()=>{const use=n=>self.claude?.use?claude.use(n).catch(()=>null):null;use('downloads')?.then(v=>{dl=v;if(ready)soft()});use('assets')?.then(v=>{as=v;if(ready)soft()});
+  const slow=setTimeout(()=>{$('#app').innerHTML='<div class="w"><section><h2>資料還讀不到</h2><p>請把 App 完全關掉再開一次。如果開了兩個視窗，先關掉另一個。無痕模式不能存資料。</p></section></div>'},10000);
+  db=await use('db');if(db)await Promise.all([sub('projects',db.collection('projects')),sub('logs',db.collection('logs')),sub('co',db.doc('settings/company'))]);
+  clearTimeout(slow);if($('#st').textContent==='讀取中')st(db?'存在這台裝置':'這台裝置不能存檔');drain();ready=true;route();self.__up=1;if(db)RZ.assets.tidy(new Set(Object.values(D.logs).flatMap(l=>l.photos))).catch(()=>{});
+  const sw=navigator.serviceWorker;if(sw){const had=!!sw.controller;let re=false;sw.addEventListener('controllerchange',()=>{if(!had||re)return;const go=()=>{if(busy()||dirty.size||flying.size)return setTimeout(go,3000);re=true;location.reload()};go()});
+    sw.register('sw.js',{updateViaCache:'none'}).then(r=>{r.active?.postMessage('fill');document.addEventListener('visibilitychange',()=>document.hidden||r.update().catch(()=>{}))}).catch(()=>{})}})();
+/* 供測試 */ self.__rz={parse,split,match,calc,M,valn,clAmt,tot,btot,D,V,A,get IM(){return IM}};
+}
+</script>
+</body>
+</html>
