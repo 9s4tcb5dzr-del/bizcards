@@ -192,7 +192,7 @@ return `<div class="head"><div class="w" style="padding-bottom:26px"><div class=
 <div class="w">${tips()}${td.length?`<section><h2>要處理的事</h2><ul class="todo">${td.map(([p,t,b])=>`<li>${btn('open',`<span class="mut">${E(p.name)}</span><br>${E(t)}`,'',`data-i="${p.id}" data-t="${b}"`)}</li>`).join('')}</ul></section>`:''}
 ${l.length?`<section><h2>全部案件</h2>${l.map((p,i)=>{const m=ms[i];return btn('open',`<span><h3>${E(p.name)}</h3><span class="mut">${E(p.client||'未填業主')}・${ST[p.status]}${p.demo?'・示範資料，金額為虛構':''}</span></span><span>${bar(m.pr,m.pl)}<span class="mut">完成 ${pc(m.pr)}${m.pl!=null?`，預定 ${pc(m.pl)}`:''}</span></span><span class="r"><span class="mut">合約含稅</span><br><b class="n">${fm(m.total)}</b></span><span class="r"><span class="mut">已收</span><br><b class="n">${fm(m.recv)}</b></span>`,'case',`data-i="${p.id}" data-t="ov"`)}).join('')}</section>`:''}
 <section><h2>公司資料</h2><p class="mut">會印在報價單、請款單等文件上。</p><div class="grid" style="margin-top:12px">${[['name','公司名稱'],['tid','統一編號'],['tel','電話'],['addr','地址']].map(([k,t])=>`<label>${t}${inp(D.co,k,t)}</label>`).join('')}</div><div class="grid" style="margin-top:12px"><label>匯款資訊（印在請款單）<textarea ${bind(D.co,'bank')}>${E(D.co.bank)}</textarea></label><label>報價說明（印在報價單）<textarea ${bind(D.co,'terms')}>${E(D.co.terms)}</textarea></label></div>
-<div class="row" style="margin-top:16px">${btn('backup','下載備份')}<label class="file">還原備份<input type="file" id="rst" aria-label="還原備份"></label></div><p class="mut" style="margin-top:10px">${bk().txt}備份檔含照片，請存到「檔案」或雲端硬碟。要搬到另一台，就在那台按「還原備份」選這個檔。</p><p class="mut" style="margin-top:10px">資料只存在這台裝置，不會上傳。版本 v2</p></section></div>`}
+<div class="row" style="margin-top:16px">${btn('backup','下載備份')}<label class="file">還原備份<input type="file" id="rst" aria-label="還原備份"></label></div><p class="mut" style="margin-top:10px">${bk().txt}備份檔含照片，請存到「檔案」或雲端硬碟。要搬到另一台，就在那台按「還原備份」選這個檔。</p><p class="mut" style="margin-top:10px">資料只存在這台裝置，不會上傳。版本 v3</p></section></div>`}
 const bar=(a,b)=>`<span class="bar" style="display:block" role="img" aria-label="完成 ${pc(a)}${b!=null?`，預定 ${pc(b)}`:''}"><i style="width:${a*100}%"></i>${b!=null?`<u style="left:calc(${b*100}% - ${b>.5?3:0}px)"></u>`:''}</span>`;
 
 /* ---------- 案件頁 ---------- */
@@ -384,20 +384,21 @@ function rules(L,ops,m0){const H=[],V=[],O=L.OPS,st=[];let m=m0,seg=[],img=false
     return g.flatMap(z=>{z.sort((a,b)=>a[1]-b[1]);const o=[];for(const[p,a,b]of z){const q=o.at(-1);if(q&&a-q[2]<=4)q[2]=Math.max(q[2],b);else o.push([p,a,b])}return o})};
   return{H:join(H),V:join(V),img}}
 /* 每個字的位置：照繪圖指令一個字一個字算，才分得出靠很近的兩格 */
-function words(L,ops,m0,font){const O=L.OPS,out=[],st=[];let m=m0,T={},tm=[1,0,0,1,0,0],lm=tm,op=0;const N=()=>({f:null,z:0,c:0,w:0,s:1,l:0,r:0});T=N();
+function words(L,ops,m0,font){const O=L.OPS,out=[],st=[];let m=m0,T={},tm=[1,0,0,1,0,0],lm=tm,op=0,end=null;const N=()=>({f:null,z:0,c:0,w:0,s:1,l:0,r:0});T=N();
   const push=(a)=>{const v=nrm(a.s).trim();if(v)out.push({...a,s:v})};
   ops.fnArray.forEach((f,i)=>{const a=ops.argsArray[i];
     if(f===O.save)st.push([m,{...T}]);else if(f===O.restore||f===O.paintFormXObjectEnd){const q=st.pop();if(q)[m,T]=q}else if(f===O.transform)m=mul(m,a);
     else if(f===O.paintFormXObjectBegin){st.push([m,{...T}]);if(a[0])m=mul(m,a[0])}
     else if(f===O.beginText){tm=lm=[1,0,0,1,0,0]}else if(f===O.setFont){T.f=font(a[0]);T.z=a[1]}else if(f===O.setCharSpacing)T.c=a[0];else if(f===O.setWordSpacing)T.w=a[0];else if(f===O.setHScale)T.s=a[0]/100;else if(f===O.setLeading)T.l=-a[0];else if(f===O.setTextRise)T.r=a[0];
     else if(f===O.setTextMatrix)tm=lm=a.length===6?[...a]:[...a[0]];else if(f===O.moveText)tm=lm=mul(lm,[1,0,0,1,a[0],a[1]]);else if(f===O.setLeadingMoveText){T.l=a[1];tm=lm=mul(lm,[1,0,0,1,a[0],a[1]])}else if(f===O.nextLine)tm=lm=mul(lm,[1,0,0,1,0,T.l]);
-    else if(f===O.showText&&T.f){op++;const F=T.f,k=T.z*(F.fontMatrix?.[0]||.001);if(F.vertical)return;let x=0,cur=null,sp=false;const M=mul(m,tm),h=Math.abs(T.z)*Math.hypot(M[2],M[3]),ux=Math.hypot(M[0],M[1]);
+    else if(f===O.showText&&T.f){const F=T.f,k=T.z*(F.fontMatrix?.[0]||.001);if(F.vertical)return;let x=0,cur=null,sp=false;const M=mul(m,tm),h=Math.abs(T.z)*Math.hypot(M[2],M[3]),ux=Math.hypot(M[0],M[1]);
+      /* 同一行字中間換字型時會分成好幾段，接得上的算同一段 */if(end&&Math.abs(M[4]-end[0])<.08*h&&Math.abs(M[5]-end[1])<.08*h)sp=end[2];else op++;
       if(Math.abs(M[1])>.2*Math.abs(M[0])||M[0]*T.z<=0||h<2){for(const g of a[0])x+=typeof g==='number'?-g*T.z/1000:g.width*k+T.c+(g.isSpace?T.w:0)}
       else for(const g of a[0]){if(typeof g==='number'){x-=g*T.z/1000;continue}
         const u=g.unicode||'',w=g.width*k,X=M[4]+(M[0]*x*T.s+M[2]*T.r),Y=M[5]+(M[1]*x*T.s+M[3]*T.r),R=X+w*T.s*ux;
         if(!nrm(u).trim()){if(cur){push(cur);cur=null}sp=true}else if(cur&&X-cur.r<.15*h&&X-cur.r>-.5*h){cur.s+=u;cur.r=R}else{if(cur)push(cur);cur={s:u,x:X,r:R,y:Y,h,op,sp};sp=false}
         x+=w+T.c+(g.isSpace?T.w:0)}
-      if(cur)push(cur);tm=mul(tm,[1,0,0,1,x*T.s,0])}});
+      if(cur)push(cur);tm=mul(tm,[1,0,0,1,x*T.s,0]);const E=mul(m,tm);end=[E[4],E[5],!cur&&sp]}});
   return out}
 async function pdfPages(buf){const L=await pj();const doc=await L.getDocument({data:new Uint8Array(buf),isEvalSupported:false,disableFontFace:true,useWorkerFetch:false,CMapReaderFactory:CM,verbosity:0}).promise,out=[];
   try{for(let n=1;n<=doc.numPages;n++){const p=await doc.getPage(n),vp=p.getViewport({scale:1}),ops=await p.getOperatorList();

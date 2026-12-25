@@ -1,6 +1,6 @@
 /* 任在工程管理：把程式存在手機裡，沒網路也能開。案件資料不在這裡，在 IndexedDB。
    有網路時先抓新版（最多等 4 秒），抓不到就用手機裡存的。 */
-const VER='gongcheng-v2';
+const VER='gongcheng-v3';
 const FILES=['./','index.html','store.js','manifest.webmanifest','vendor/xlsx.bundle.js','vendor/pdf.min.js','vendor/pdf.worker.min.js','vendor/pdf-cmaps.js','icons/icon-192.png','icons/icon-512.png','icons/apple-touch-icon.png'];
 const fill=async force=>{const c=await caches.open(VER);await Promise.all(FILES.map(async f=>{if(!force&&await c.match(f))return;const r=await fetch(f,{cache:'no-cache'});if(!r.ok)throw new Error(f+' '+r.status);await c.put(f,r)}))};
 self.addEventListener('install',e=>e.waitUntil(fill(true).then(()=>self.skipWaiting())));
