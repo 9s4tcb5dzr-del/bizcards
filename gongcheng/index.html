@@ -188,11 +188,11 @@ function todos(p){const m=M(p),t=[],T=today();
 const bk=()=>{let t=0,d=0;try{t=+localStorage.getItem('rzg-bk')||0;d=+localStorage.getItem('rzg-dirty')||0}catch{}const day=x=>Math.floor((Date.now()-x)/864e5);return{late:d&&day(d)>=7,txt:t?`上次備份：${day(t)?day(t)+' 天前':'今天'}${d?'，之後有新資料':''}。`:'還沒備份過。'}};
 const tips=()=>`${RZ.ios&&!RZ.standalone?`<section><h2>先加到主畫面再開始填</h2><p style="margin-top:8px">在 Safari 按下方的「分享」，選「加入主畫面」，之後從主畫面的圖示開。這裡填的資料不會帶到主畫面的 App。</p></section>`:''}${bk().late&&Object.keys(D.projects).length?`<section><h2>該備份了</h2><p class="red" style="margin:8px 0 12px">${bk().txt}資料只存在這台裝置，刪掉 App 或手機壞了就找不回來。</p>${btn('backup','下載備份','main')}</section>`:''}`;
 function home(){const l=Object.values(D.projects).sort((a,b)=>['work','quote','done','closed'].indexOf(a.status)-['work','quote','done','closed'].indexOf(b.status)||((a.start||'')<(b.start||'')?1:-1)),ms=l.map(M),act=l.map((p,i)=>[p,ms[i]]).filter(([p])=>p.status==='work'||p.status==='done'),s=k=>act.reduce((a,[,m])=>a+k(m),0),td=l.filter(p=>p.status!=='closed').flatMap(p=>todos(p).map(t=>[p,...t]));
-return `<div class="head"><div class="w" style="padding-bottom:26px"><div class="row sp"><h1>${l.length?'案件總覽':'建立第一個案件'}</h1>${btn('new','新增案件','main')}</div>${l.length?`<div class="kp">${[['執行中合約（含稅）',s(m=>m.total)],['已收款',s(m=>m.recv)],['已請未收',s(m=>m.bill)],['尚未請款',s(m=>m.total-m.recv-m.bill)],['預估毛利（未稅）',s(m=>m.gm)]].map(([a,b])=>`<div><span>${a}</span><b class="n">${fm(b)}</b></div>`).join('')}</div>`:'<p style="margin-top:10px">輸入案名後，匯入 Excel 報價或直接逐項輸入，後面的日報、請款與成本都會用同一份工項。</p>'}</div></div>
+return `<div class="head"><div class="w" style="padding-bottom:26px"><div class="row sp"><h1>${l.length?'案件總覽':'建立第一個案件'}</h1>${btn('new','新增案件','main')}</div>${l.length?`<div class="kp">${[['執行中合約（含稅）',s(m=>m.total)],['已收款',s(m=>m.recv)],['已請未收',s(m=>m.bill)],['尚未請款',s(m=>m.total-m.recv-m.bill)],['預估毛利（未稅）',s(m=>m.gm)]].map(([a,b])=>`<div><span>${a}</span><b class="n">${fm(b)}</b></div>`).join('')}</div>`:'<p style="margin-top:10px">輸入案名後，匯入 Excel 或 PDF 報價單，或直接逐項輸入，後面的日報、請款與成本都會用同一份工項。</p>'}</div></div>
 <div class="w">${tips()}${td.length?`<section><h2>要處理的事</h2><ul class="todo">${td.map(([p,t,b])=>`<li>${btn('open',`<span class="mut">${E(p.name)}</span><br>${E(t)}`,'',`data-i="${p.id}" data-t="${b}"`)}</li>`).join('')}</ul></section>`:''}
 ${l.length?`<section><h2>全部案件</h2>${l.map((p,i)=>{const m=ms[i];return btn('open',`<span><h3>${E(p.name)}</h3><span class="mut">${E(p.client||'未填業主')}・${ST[p.status]}${p.demo?'・示範資料，金額為虛構':''}</span></span><span>${bar(m.pr,m.pl)}<span class="mut">完成 ${pc(m.pr)}${m.pl!=null?`，預定 ${pc(m.pl)}`:''}</span></span><span class="r"><span class="mut">合約含稅</span><br><b class="n">${fm(m.total)}</b></span><span class="r"><span class="mut">已收</span><br><b class="n">${fm(m.recv)}</b></span>`,'case',`data-i="${p.id}" data-t="ov"`)}).join('')}</section>`:''}
 <section><h2>公司資料</h2><p class="mut">會印在報價單、請款單等文件上。</p><div class="grid" style="margin-top:12px">${[['name','公司名稱'],['tid','統一編號'],['tel','電話'],['addr','地址']].map(([k,t])=>`<label>${t}${inp(D.co,k,t)}</label>`).join('')}</div><div class="grid" style="margin-top:12px"><label>匯款資訊（印在請款單）<textarea ${bind(D.co,'bank')}>${E(D.co.bank)}</textarea></label><label>報價說明（印在報價單）<textarea ${bind(D.co,'terms')}>${E(D.co.terms)}</textarea></label></div>
-<div class="row" style="margin-top:16px">${btn('backup','下載備份')}<label class="file">還原備份<input type="file" id="rst" aria-label="還原備份"></label></div><p class="mut" style="margin-top:10px">${bk().txt}備份檔含照片，請存到「檔案」或雲端硬碟。要搬到另一台，就在那台按「還原備份」選這個檔。</p><p class="mut" style="margin-top:10px">資料只存在這台裝置，不會上傳。版本 v1</p></section></div>`}
+<div class="row" style="margin-top:16px">${btn('backup','下載備份')}<label class="file">還原備份<input type="file" id="rst" aria-label="還原備份"></label></div><p class="mut" style="margin-top:10px">${bk().txt}備份檔含照片，請存到「檔案」或雲端硬碟。要搬到另一台，就在那台按「還原備份」選這個檔。</p><p class="mut" style="margin-top:10px">資料只存在這台裝置，不會上傳。版本 v2</p></section></div>`}
 const bar=(a,b)=>`<span class="bar" style="display:block" role="img" aria-label="完成 ${pc(a)}${b!=null?`，預定 ${pc(b)}`:''}"><i style="width:${a*100}%"></i>${b!=null?`<u style="left:calc(${b*100}% - ${b>.5?3:0}px)"></u>`:''}</span>`;
 
 /* ---------- 案件頁 ---------- */
@@ -202,9 +202,9 @@ function proj(){const p=P();return `<div class="head"><div class="w"><div class=
 <nav aria-label="案件功能">${Object.entries(TABS).map(([k,t])=>btn('tab',t,'',`data-t="${k}" aria-current="${V.tab===k}"`)).join('')}</nav></div></div><div class="w">${(T[V.tab]||T.ov)(p)}</div>`}
 const T={
 ov(p){const m=M(p),t=todos(p);return `${t.length?`<section><h2>要處理的事</h2><ul class="todo">${t.map(([x,b])=>`<li>${btn('tab',E(x),'',`data-t="${b}"`)}</li>`).join('')}</ul></section>`:''}
-<section><h2>各工種進度</h2><p class="mut">黑條是日報累計的完成比例，紅線是今天的預定進度。填上起訖日就會出現紅線。</p>${secsOf(p).map(k=>{const ls=m.ls.filter(i=>(i.sec||'未分類')===k),pl=(p.plan[k]??={s:'',e:''});return `<div class="sg"><b>${E(k)}</b><span data-o="${outs.push(()=>bar(prog(ls,m.d),plan(p,ls)))-1}">${bar(prog(ls,m.d),plan(p,ls))}</span><label>開始<input type="date" ${bind(pl,'s','r')} value="${E(pl.s)}"></label><label>結束<input type="date" ${bind(pl,'e','r')} value="${E(pl.e)}"></label><span class="r n">${pc(prog(ls,m.d))}</span></div>`}).join('')||'<p style="margin-top:10px">還沒有工項。先到「報價」匯入 Excel 或新增項目。</p>'}</section>
+<section><h2>各工種進度</h2><p class="mut">黑條是日報累計的完成比例，紅線是今天的預定進度。填上起訖日就會出現紅線。</p>${secsOf(p).map(k=>{const ls=m.ls.filter(i=>(i.sec||'未分類')===k),pl=(p.plan[k]??={s:'',e:''});return `<div class="sg"><b>${E(k)}</b><span data-o="${outs.push(()=>bar(prog(ls,m.d),plan(p,ls)))-1}">${bar(prog(ls,m.d),plan(p,ls))}</span><label>開始<input type="date" ${bind(pl,'s','r')} value="${E(pl.s)}"></label><label>結束<input type="date" ${bind(pl,'e','r')} value="${E(pl.e)}"></label><span class="r n">${pc(prog(ls,m.d))}</span></div>`}).join('')||'<p style="margin-top:10px">還沒有工項。先到「報價」匯入報價單或新增項目。</p>'}</section>
 ${V.cost&&m.secs.length?`<section><h2>錢的狀況</h2><div class="grid" style="margin-top:12px">${[['預估總成本',m.cost,'各工種取報價成本與發包金額較高者'],['已付廠商',m.paid,'發包成本頁登記的付款'],['目前現金差額',m.recv-m.paid,'已收款減已付廠商'],['尚未請款',m.total-m.recv-m.bill,'合約現值減已請與已收']].map(([a,b,c])=>`<div><span class="mut">${a}</span><br><b class="n ${b<0?'red':''}" style="font-size:26px">${fm(b)}</b><p class="mut">${c}</p></div>`).join('')}</div></section>`:''}`},
-quote(p){const s=[...new Set(p.items.map(i=>i.sec||'未分類'))];return `<section class="${V.cost?'':'nocost'}"><div class="row sp"><h2>報價項目</h2><div class="row">${btn('imp','匯入 Excel')}${btn('mark','成本加成算售價')}${btn('cost',V.cost?'隱藏成本':'顯示成本')}</div></div>
+quote(p){const s=[...new Set(p.items.map(i=>i.sec||'未分類'))];return `<section class="${V.cost?'':'nocost'}"><div class="row sp"><h2>報價項目</h2><div class="row">${btn('imp','匯入報價單')}${btn('mark','成本加成算售價')}${btn('cost',V.cost?'隱藏成本':'顯示成本')}</div></div>
 <div data-o="${outs.push(()=>chk(p))-1}">${chk(p)}</div>
 <datalist id="lib">${Object.values(lib()).map(i=>`<option value="${E(i.name)}">${E(i.unit)} ${fm(i.price)}</option>`).join('')}</datalist>
 ${s.map(k=>{const f=()=>fm(p.items.filter(i=>(i.sec||'未分類')===k).reduce((a,i)=>a+amt(i),0));return `<div class="sec"><input value="${E(k)}" data-sec="${E(k)}" aria-label="工種名稱"><b class="n">${o(f)}</b>${btn('add','加一項','',`data-s="${E(k)}"`)}</div><div class="it hd"><span>項目</span><span>規格說明</span><span>單位</span><span>數量</span><span class="c">成本單價</span><span>報價單價</span><span class="r">金額</span><span></span></div>${p.items.filter(i=>(i.sec||'未分類')===k).map(i=>row(i)).join('')}`}).join('')}
@@ -296,7 +296,7 @@ async pdel2(){const i=V.pid;shut();for(const k in D.logs)if(D.logs[k].pid===i){f
 async backup(){if(!dl)return toast('這台裝置不能存檔');await flush();const ids=[...new Set(Object.values(D.logs).flatMap(l=>l.photos))];toast('正在做備份檔');let miss=0;
  try{const f=await RZ.pack([['data.json',()=>new Blob([JSON.stringify({app:'rz-gongcheng',v:1,date:today(),projects:D.projects,logs:D.logs,co:D.co})])],...ids.map(i=>['photos/'+i+'.jpg',async()=>{const b=await RZ.assets.blob(i);if(!b)miss++;return b}])]);
   if(await give('任在工程管理備份_'+today()+'.rzbak',f)){try{localStorage.setItem('rzg-bk',Date.now());localStorage.removeItem('rzg-dirty')}catch{}soft();if(miss)toast(`已備份，但有 ${miss} 張照片讀不到`)}}catch(e){toast('備份沒有做成功，請再試一次')}},
-imp:()=>{IM=null;dlg(`<h2>匯入報價</h2><p class="mut">選 Excel 或 CSV 檔，或從 Excel 複製表格貼上。任在算量器匯出的報價單可以直接選；其他檔案的表頭要有「項目」「數量」。</p><div class="row" style="margin-top:14px"><label class="file">選擇檔案<input type="file" id="xf" accept=".xlsx,.xls,.csv" aria-label="選擇檔案"></label></div><label style="margin-top:12px">或貼上表格<textarea id="xt"></textarea></label><div id="xr" style="margin-top:12px"></div><div class="row" style="margin-top:14px">${btn('imp2','匯入','main')}${btn('shut','取消')}</div>`)},
+imp:()=>{IM=null;dlg(`<h2>匯入報價</h2><p class="mut">選 Excel、PDF 或 CSV 檔，或從 Excel 複製表格貼上。任在算量器的報價單可以直接選；其他檔案的表頭要有「項目」「數量」。同一份有 Excel 時請優先選 Excel，掃描或拍照的 PDF 讀不到。</p><div class="row" style="margin-top:14px"><label class="file">選擇檔案<input type="file" id="xf" accept=".xlsx,.xls,.csv,.pdf,application/pdf" aria-label="選擇檔案"></label></div><label style="margin-top:12px">或貼上表格<textarea id="xt"></textarea></label><div id="xr" style="margin-top:12px"></div><div class="row" style="margin-top:14px">${btn('imp2','匯入','main')}${btn('shut','取消')}</div>`)},
 imp2(){const r=IM?.res,p=P();if(!r?.items.length)return $('#xr').innerHTML='<p class="red">還沒有可匯入的項目。</p>';const stop=t=>{$('#xe').textContent=t;$('#xe').scrollIntoView?.({block:'nearest'})},cost=IM.as==='c',tg=IM.useRate&&target(p),set=p=>{if(tg)Object.assign(p,tg)};
  if(IM.mode==='u'){const v=revise(p);if(v.wait)return stop(`還有 ${v.wait} 項沒有選要對到哪一項。`);if(v.err.length)return stop(`「${v.err[0]}」被選了兩次，請改選。`);
   shut();return undoable(`已更新：改 ${v.chg.length+v.txt.length} 項、新增 ${v.add.length} 項、刪除 ${v.gone.filter(g=>g.drop).length} 項`,p=>{p.items=v.items.map(i=>i.id[0]==='~'?{...i,id:id('i')}:i);set(p)})}
@@ -355,6 +355,138 @@ function parse(rows,cell){const T=rows.map(r=>Array.from(r,c=>String(c??'').trim
   for(const x of heads)if(!x.used)odd.push({row:x.row,t:x.t,w:x.a?'有金額，沒有數量和單位':'只有文字，沒有數量',a:x.a||null});else if(x.a&&Math.abs(x.a-x.sum)>1.5)odd.push({row:x.row,t:x.t,w:'當成工種標題，但金額和底下工項的合計不同',a:x.a});
   odd.sort((a,b)=>a.row-b.row);return{items,skip,odd,bad,opts,file,sub,rz}}
 
+/* ---------- PDF 匯入：用文字位置和格線還原成一列一列的表格 ---------- */
+const PDFJS='vendor/';
+const pj=async()=>{if(!self.pdfjsLib){await js(PDFJS+'pdf.min.js');await js(PDFJS+'pdf.worker.min.js')}return pdfjsLib};
+/* 沒有內嵌字型對照的中文 PDF 才會用到 */
+class CM{async fetch({name}){if(!self.RZ_CMAPS)await js('vendor/pdf-cmaps.js');const b=RZ_CMAPS[name];if(!b)throw Error('cmap '+name);return{cMapData:Uint8Array.from(atob(b),c=>c.charCodeAt(0)),compressionType:1}}}
+/* 有些 PDF 會把「工、木、長」存成長得一樣的部首字，換回一般的字 */
+const RAD=Object.fromEntries('⻑長⻄西⻚頁⻝食⻣骨⻤鬼⻩黃⻫齊⻭齒⻯龍⻲龜⻆角⻘青⻁虎⺠民⺟母⻨麥⻋車⻔門⻅見⻓長⻢馬⻥魚⻦鳥⻮齒⻰龍⺒巳⺝月⻂衣⻖阜⻗雨⺼肉'.match(/../gu).map(s=>[...s]));
+const nrm=s=>s.replace(/[\u2E80-\u2FDF\uF900-\uFAFF]/g,c=>RAD[c]||c.normalize('NFKC')).replace(/[\u00a0\u2000-\u200a\u3000]/g,' ').replace(/[\u0000-\u0008\u200b-\u200f\ufeff]/g,'');
+const mul=(a,b)=>[a[0]*b[0]+a[2]*b[1],a[1]*b[0]+a[3]*b[1],a[0]*b[2]+a[2]*b[3],a[1]*b[2]+a[3]*b[3],a[0]*b[4]+a[2]*b[5]+a[4],a[1]*b[4]+a[3]*b[5]+a[5]];
+/* 頁面上的橫線 [y,x0,x1] 和直線 [x,y0,y1]，座標以左上角為原點 */
+function rules(L,ops,m0){const H=[],V=[],O=L.OPS,st=[];let m=m0,seg=[],img=false;
+  const pt=(x,y)=>[m[0]*x+m[2]*y+m[4],m[1]*x+m[3]*y+m[5]],add=(a,b)=>{const dx=Math.abs(a[0]-b[0]),dy=Math.abs(a[1]-b[1]);if(dy<1.2&&dx>3)H.push([(a[1]+b[1])/2,Math.min(a[0],b[0]),Math.max(a[0],b[0])]);else if(dx<1.2&&dy>3)V.push([(a[0]+b[0])/2,Math.min(a[1],b[1]),Math.max(a[1],b[1])])};
+  const box=(a,b)=>{const x0=Math.min(a[0],b[0]),x1=Math.max(a[0],b[0]),y0=Math.min(a[1],b[1]),y1=Math.max(a[1],b[1]),w=x1-x0,h=y1-y0;
+    if(h<2.6&&w>3)H.push([(y0+y1)/2,x0,x1]);else if(w<2.6&&h>3)V.push([(x0+x1)/2,y0,y1]);else if(w>3&&h>3){H.push([y0,x0,x1],[y1,x0,x1]);V.push([x0,y0,y1],[x1,y0,y1])}};
+  const paint=new Set([O.stroke,O.closeStroke,O.fill,O.eoFill,O.fillStroke,O.eoFillStroke,O.closeFillStroke,O.closeEOFillStroke]);
+  ops.fnArray.forEach((f,i)=>{const a=ops.argsArray[i];
+    if(f===O.save)st.push(m);else if(f===O.restore)m=st.pop()||m0;else if(f===O.transform)m=mul(m,a);
+    else if(f===O.paintFormXObjectBegin){st.push(m);if(a[0])m=mul(m,a[0])}else if(f===O.paintFormXObjectEnd)m=st.pop()||m0;
+    else if(f===O.paintImageXObject||f===O.paintInlineImageXObject||f===O.paintImageMaskXObject||f===O.paintJpegXObject)img=true;
+    else if(f===O.constructPath){const c=a[1];let k=0,p=null,s=null;for(const o of a[0]){
+      if(o===O.rectangle){const[x,y,w,h]=c.slice(k,k+4);k+=4;seg.push([1,pt(x,y),pt(x+w,y+h)]);p=s=pt(x,y)}
+      else if(o===O.moveTo){p=s=pt(c[k],c[k+1]);k+=2}else if(o===O.lineTo){const q=pt(c[k],c[k+1]);k+=2;if(p)seg.push([0,p,q]);p=q}
+      else if(o===O.curveTo){p=pt(c[k+4],c[k+5]);k+=6}else if(o===O.curveTo2||o===O.curveTo3){p=pt(c[k+2],c[k+3]);k+=4}else if(o===O.closePath&&p&&s){seg.push([0,p,s]);p=s}}}
+    else if(paint.has(f)){for(const[t,a,b]of seg)t?box(a,b):add(a,b);seg=[]}else if(f===O.endPath)seg=[]});
+  /* 同一條線被切成很多段時接起來 */
+  const join=l=>{l.sort((a,b)=>a[0]-b[0]);const g=[];for(const x of l){const z=g.at(-1);z&&x[0]-z[0][0]<1.6?z.push(x):g.push([x])}
+    return g.flatMap(z=>{z.sort((a,b)=>a[1]-b[1]);const o=[];for(const[p,a,b]of z){const q=o.at(-1);if(q&&a-q[2]<=4)q[2]=Math.max(q[2],b);else o.push([p,a,b])}return o})};
+  return{H:join(H),V:join(V),img}}
+/* 每個字的位置：照繪圖指令一個字一個字算，才分得出靠很近的兩格 */
+function words(L,ops,m0,font){const O=L.OPS,out=[],st=[];let m=m0,T={},tm=[1,0,0,1,0,0],lm=tm,op=0;const N=()=>({f:null,z:0,c:0,w:0,s:1,l:0,r:0});T=N();
+  const push=(a)=>{const v=nrm(a.s).trim();if(v)out.push({...a,s:v})};
+  ops.fnArray.forEach((f,i)=>{const a=ops.argsArray[i];
+    if(f===O.save)st.push([m,{...T}]);else if(f===O.restore||f===O.paintFormXObjectEnd){const q=st.pop();if(q)[m,T]=q}else if(f===O.transform)m=mul(m,a);
+    else if(f===O.paintFormXObjectBegin){st.push([m,{...T}]);if(a[0])m=mul(m,a[0])}
+    else if(f===O.beginText){tm=lm=[1,0,0,1,0,0]}else if(f===O.setFont){T.f=font(a[0]);T.z=a[1]}else if(f===O.setCharSpacing)T.c=a[0];else if(f===O.setWordSpacing)T.w=a[0];else if(f===O.setHScale)T.s=a[0]/100;else if(f===O.setLeading)T.l=-a[0];else if(f===O.setTextRise)T.r=a[0];
+    else if(f===O.setTextMatrix)tm=lm=a.length===6?[...a]:[...a[0]];else if(f===O.moveText)tm=lm=mul(lm,[1,0,0,1,a[0],a[1]]);else if(f===O.setLeadingMoveText){T.l=a[1];tm=lm=mul(lm,[1,0,0,1,a[0],a[1]])}else if(f===O.nextLine)tm=lm=mul(lm,[1,0,0,1,0,T.l]);
+    else if(f===O.showText&&T.f){op++;const F=T.f,k=T.z*(F.fontMatrix?.[0]||.001);if(F.vertical)return;let x=0,cur=null,sp=false;const M=mul(m,tm),h=Math.abs(T.z)*Math.hypot(M[2],M[3]),ux=Math.hypot(M[0],M[1]);
+      if(Math.abs(M[1])>.2*Math.abs(M[0])||M[0]*T.z<=0||h<2){for(const g of a[0])x+=typeof g==='number'?-g*T.z/1000:g.width*k+T.c+(g.isSpace?T.w:0)}
+      else for(const g of a[0]){if(typeof g==='number'){x-=g*T.z/1000;continue}
+        const u=g.unicode||'',w=g.width*k,X=M[4]+(M[0]*x*T.s+M[2]*T.r),Y=M[5]+(M[1]*x*T.s+M[3]*T.r),R=X+w*T.s*ux;
+        if(!nrm(u).trim()){if(cur){push(cur);cur=null}sp=true}else if(cur&&X-cur.r<.15*h&&X-cur.r>-.5*h){cur.s+=u;cur.r=R}else{if(cur)push(cur);cur={s:u,x:X,r:R,y:Y,h,op,sp};sp=false}
+        x+=w+T.c+(g.isSpace?T.w:0)}
+      if(cur)push(cur);tm=mul(tm,[1,0,0,1,x*T.s,0])}});
+  return out}
+async function pdfPages(buf){const L=await pj();const doc=await L.getDocument({data:new Uint8Array(buf),isEvalSupported:false,disableFontFace:true,useWorkerFetch:false,CMapReaderFactory:CM,verbosity:0}).promise,out=[];
+  try{for(let n=1;n<=doc.numPages;n++){const p=await doc.getPage(n),vp=p.getViewport({scale:1}),ops=await p.getOperatorList();
+    const font=k=>{for(const o of[p.commonObjs,p.objs])try{if(o.has(k))return o.get(k)}catch{}return null};
+    let it=words(L,ops,vp.transform,font);if(!it.length)it=(await p.getTextContent()).items.flatMap(t=>{const m=L.Util.transform(vp.transform,t.transform||[1,0,0,1,0,0]),v=nrm(t.str||'').trim();return v&&m[0]>0?[{s:v,x:m[4],r:m[4]+t.width,y:m[5],h:Math.hypot(m[2],m[3])}]:[]});
+    out.push({n,w:vp.width,h:vp.height,it,...rules(L,ops,vp.transform)});p.cleanup()}}finally{doc.destroy?.()}return out}
+const HAN=/^\p{Script=Han}$/u,WD=/^(工程|施工)?(項目|項次|品名|名稱|內容|編號|序號|規格|說明|規格說明|單位|數量|單價|複價|金額|總價|備註|小計|合計|總計|稅金|稅額|營業稅|折讓|管理費|未稅|含稅總計|含稅|含稅合計)$/;
+/* 頁面資料 → rows（每列的欄位對齊第一個表頭）和每列的頁碼 */
+function pdfRows(pages){const sq=s=>s.replace(/\s/g,''),pn=s=>s.replace(/[\s：:，,。．.\-－()（）]/g,''),isN=s=>nv(s)!=null;
+  const glue=(a,b,sp)=>a+(sp||/[A-Za-z0-9]$/.test(a)&&/^[A-Za-z0-9]/.test(b)&&sp!==0?' ':'')+b;
+  /* 同一條基線的字排成一行，靠近的字接成一塊；中間有直線就分開 */
+  const lines=pg=>{const L=[];for(const t of[...pg.it].sort((a,b)=>a.y-b.y)){let l=L.at(-1);if(!l||t.y-l.y>.38*Math.min(t.h,l.h)){L.push(l={y:t.y,h:t.h,t:[]})}l.t.push(t);l.h=Math.max(l.h,t.h)}
+    return L.map(l=>{l.t.sort((a,b)=>a.x-b.x);const c=[];for(const t of l.t){const z=c.at(-1),gap=z?t.x-z.r:99,h=Math.min(t.h,z?.h||t.h);
+        if(z&&gap<(t.sp&&t.op===z.op?1.3:.55)*h&&!(gap>.2*h&&isN(z.s)&&isN(t.s))&&!(gap>.3*h&&!(t.sp&&t.op===z.op&&gap<.45*h)&&(HAN.test(z.s)||HAN.test(t.s)))&&!pg.V.some(v=>v[0]>z.r-1.5&&v[0]<t.x+1.5&&v[1]<l.y-.3*h&&v[2]>l.y-.4*h)){z.s=glue(z.s,t.s,gap>.22*h?1:0);z.r=Math.max(z.r,t.r);z.op=t.op;z.t.push(t)}else c.push({s:t.s,x:t.x,r:t.r,h:t.h,op:t.op,t:[t]})}
+      /* 「項　　目」「合　　計」這種一個字一個字拉開的，接回一個詞 */
+      const d=[];for(let i=0;i<c.length;i++){let j=i;while(j+1<c.length&&HAN.test(c[j].s)&&HAN.test(c[j+1].s)&&c[j+1].x-c[j].r<9*l.h&&!pg.V.some(v=>v[0]>c[j].r&&v[0]<c[j+1].x&&v[1]<l.y-.3*l.h&&v[2]>l.y-.4*l.h))j++;
+        let e=j;while(e>i&&!WD.test(c.slice(i,e+1).map(x=>x.s).join('')))e--;if(e>i){const g=c.slice(i,e+1),t=g.map(x=>x.s).join('');d.push({s:t,x:g[0].x,r:g.at(-1).r,h:g[0].h,t:[{s:t,x:g[0].x,r:g.at(-1).r,h:g[0].h}]});i=e}else d.push(c[i])}
+      return{y:l.y,m:l.y-.36*l.h,h:l.h,c:d}})};
+  const P=pages.map(p=>({p,L:lines(p)}));
+  const sep=(p,a,b,w)=>p.H.some(h=>h[0]>a.m&&h[0]<b.m&&h[2]-h[1]>=.4*w);
+  /* 表頭：兩格以上，同時有「項目」和「數量」。表頭可以分成兩三行 */
+  const head=(p,L,i)=>{for(let k=0;k<3&&i+k<L.length;k++){if(k&&(L[i+k].y-L[i+k-1].y>1.8*Math.min(L[i+k].h,L[i+k-1].h)||sep(p,L[i+k-1],L[i+k],p.w*.6)))return null;
+      const cs=[];for(const l of L.slice(i,i+k+1))for(const c of l.c.flatMap(c=>{/* 「項次 品名」靠太近黏成一塊時拆開 */const ks=c.t.map(t=>HD.find(h=>h[1].test(t.s))?.[0]);return c.t.length>1&&ks.every(k=>k)&&new Set(ks).size===ks.length?c.t:[c]})){const z=cs.find(z=>c.x<z.r-1&&c.r>z.x+1);if(z){z.s+=c.s;z.x=Math.min(z.x,c.x);z.r=Math.max(z.r,c.r)}else cs.push({s:c.s,x:c.x,r:c.r})}
+      const S=cs.map(c=>sq(c.s).replace(/[()（）元]|NT\$?/g,'')),q=S.findIndex(s=>s.length<=12&&/數量/.test(s)),n=S.findIndex((s,j)=>j!==q&&s.length<=12&&NAME.test(s));
+      if(q>=0&&n>=0&&cs.length>2&&S.every(s=>s.length<=20)&&!cs.some(c=>nv(c.s)!=null)){let e=i+k;while(e+1<L.length&&e-i<3&&L[e+1].y-L[e].y<1.6*L[i].h&&!sep(p,L[e],L[e+1],p.w*.5)&&!L[e+1].c.some(c=>isN(c.s))&&!new RegExp(`^[${CNO}]+$`).test(sq(L[e+1].c[0].s))&&(L[e+1].c.length>1?L[e+1].c.every(c=>sq(c.s).length<=6):/^([（(].{0,8}|.{1,2})$/.test(sq(L[e+1].c[0].s)))&&L[e+1].c.every(c=>cs.some(z=>c.x<z.r-1&&c.r>z.x+1))){e++;for(const c of L[e].c){const z=cs.find(z=>c.x<z.r-1&&c.r>z.x+1);z.s+=c.s;z.x=Math.min(z.x,c.x);z.r=Math.max(z.r,c.r)}}
+        return{i,e,cs:cs.sort((a,b)=>a.x-b.x)}}}return null};
+  /* 欄位邊界：有直線用直線，沒有就找整張表最空的地方 */
+  const cols=(h,p,body)=>{const b=[-1e9],t=[h.cs[0].s],top=body.L[h.i].m,bot=body.L[h.e].y,mp=[];
+    /* 先認出每一列的數字各屬於哪一欄：數字個數和表頭的數字欄一樣多時，照順序對 */
+    const kd=h.cs.map(c=>{const s=sq(c.s).replace(/[()（）元]|NT\$?/g,'');return HD.find(([k,re])=>/qty|price|cost|total|unit/.test(k)&&re.test(s))?.[0]}),nk=kd.flatMap((k,j)=>k&&k!=='unit'?[j]:[]);
+    for(const l of body.all){const C=l.c;if(C.length===h.cs.length&&nk.every(j=>isN(C[j].s)||qu(C[j].s))){C.forEach((c,j)=>mp.push([c,j]));continue}
+      const f=C.findIndex((c,j)=>j&&c.x>h.cs[0].r&&(isN(c.s)||qu(c.s))),r=C.slice(f).filter(c=>isN(c.s)||qu(c.s));if(f<1||r.length!==nk.length)continue;r.forEach((c,j)=>mp.push([c,nk[j]]));if(kd[nk[0]-1]==='unit'&&C[f-1].s.length<5)mp.push([C[f-1],nk[0]-1])}
+    for(let j=1;j<h.cs.length;j++){const a=h.cs[j-1],c=h.cs[j],vs=[];for(const v of p.V)if(v[0]>a.r-2&&v[0]<c.x+2&&v[1]<bot&&v[2]>top-2&&!vs.some(x=>Math.abs(x-v[0])<4))vs.push(v[0]);
+      if(vs.length){vs.sort((x,y)=>x-y).forEach((x,k)=>{b.push(x);t.push(k===vs.length-1?c.s:'')});continue}
+      const lo=(a.x+a.r)/2,hi=(c.x+c.r)/2,N=60,cv=Array(N).fill(0),d=(hi-lo)/N;for(const z of[a,c])for(let k=0;k<N;k++){const x=lo+(k+.5)*d;if(x>z.x-1&&x<z.r+1)cv[k]+=3}
+      for(const l of body.all)if(l.c.length>2)for(const z of l.c)for(let k=0;k<N;k++){const x=lo+(k+.5)*d;if(x>z.x-1&&x<z.r+1)cv[k]++}
+      for(const[z,k]of mp)for(let q=0;q<N;q++){const x=lo+(q+.5)*d;if(k<j?x<z.r-1:x>z.x+1)cv[q]+=2}
+      const mn=Math.min(...cv);let best=[0,-1];for(let k=0;k<N;k++)if(cv[k]===mn){let e=k;while(e+1<N&&cv[e+1]===mn)e++;if(e-k>best[1]-best[0])best=[k,e];k=e}
+      b.push(lo+(best[0]+best[1]+1)/2*d);t.push(c.s)}
+    b.push(1e9);return{b,t}};
+  const at=(b,x)=>{let j=0;while(j<b.length-2&&x>=b[j+1])j++;return j};
+  const put=(b,l)=>{const o=[];for(const c of l.c){let g=[c];const a=at(b,c.x+1),z=at(b,c.r-1);
+      if(a!==z&&c.t.length>1){/* 一塊跨到兩欄，而且剛好在邊界有縫，就切開 */g=[];for(const t of c.t){const q=g.at(-1),e=q&&b.slice(1,-1).some(x=>x>q.r-1&&x<t.x+1)&&(t.x-q.r>(t.sp&&t.op===q.op?.45:.3)*t.h||t.x-q.r>.1*t.h&&(isN(q.s)||isN(t.s)));if(q&&!e){q.s=glue(q.s,t.s,t.x-q.r>.22*t.h?1:0);q.r=t.r;q.op=t.op}else g.push({s:t.s,x:t.x,r:t.r,op:t.op})}}
+      for(const q of g){const a=at(b,q.x+1),z=at(b,q.r-1);let j=a;if(a!==z){if(isN(q.s))j=z;else{const w=q.r-q.x;for(let k=a;k<=z;k++)if(Math.min(q.r,b[k+1])-Math.max(q.x,b[k])>.75*w)j=k}}o.push({j,s:q.s,x:q.x})}}return o};
+  const rows=[],pgs=[],emit=(r,n)=>{rows.push(r);pgs.push(n)};let base=null,cur=null,pre='',found=false,first='';
+  const isPg=s=>/^第?\d+頁?([\/／,，]共?\d+頁?)?$|^第\d+頁共\d+頁$|^[-－—]\d+[-－—]$|^Page\d+(of\d+)?$|^(https?|file):/i.test(sq(s));
+  const anc=l=>l.c.length>1&&l.c.slice(1).some(c=>isN(c.s)||qu(c.s));
+  /* 每頁重複的頁首頁尾 */
+  const key=l=>Math.round(l.y/3)+'|'+l.c.map(c=>sq(c.s).replace(/\d/g,'#')).join('|'),cnt={};for(const{L}of P){const k=L.findIndex(anc),e=L.findLastIndex?L.findLastIndex(anc):L.length-1;L.forEach((l,i)=>{l.edge=k<0||i<k||i>e;if(l.edge)cnt[key(l)]=(cnt[key(l)]||0)+1})}
+  for(const o of P){o.hs=[];for(let i=0;i<o.L.length;i++){const h=head(o.p,o.L,i);if(h){o.hs.push(h);i=h.e}}}
+  const near=(a,b)=>a.cs.length===b.cs.length&&a.cs.every((c,j)=>Math.abs(c.x+c.r-b.cs[j].x-b.cs[j].r)<8);
+  /* 所有頁面裡，在同樣位置的表頭底下的資料行 */
+  const under=h=>{const o=[];let a=null;for(const{L,hs}of P)L.forEach((l,i)=>{const x=hs.find(z=>i>=z.i&&i<=z.e);if(x)a=x;else if(a&&near(a,h))o.push(l)});return o};
+  P.forEach(({p,L,hs},pi)=>{    const inH=i=>hs.some(h=>i>=h.i&&i<=h.e);let lead=true;
+    L=L.map((l,i)=>{l.no=i;if(inH(i))return l;const s=l.c.map(c=>c.s).join(' ');if(isPg(s)&&(i<2||i>L.length-3))l.x=1;else if(l.c.length>1&&isPg(l.c.at(-1).s)&&/^(https?|file):/.test(l.c[0].s))l.x=1;
+      if(l.edge&&cnt[key(l)]>1&&pages.length>1&&!hs.some(h=>h.i<i&&i<L.length-3))l.x=1;
+      if(anc(l))lead=false;else if(lead&&pi&&pre&&!new RegExp(`^[${CNO}]+([.、]|$)`).test(sq(l.c[0].s))&&l.c.every(c=>pn(c.s)&&pre.includes(pn(c.s))))l.x=1;else if(!l.x)lead=false;
+      if(l.x&&isPg(s))lead=lead;return l});
+    if(!found){const h=hs[0];pre+=pn(L.slice(0,h?h.i:L.length).filter(l=>!anc(l)).map(l=>l.c.map(c=>c.s).join('')).join(''));if(!h)return;found=true;const u=L[h.i-1];if(P.reduce((a,o)=>a+o.hs.length,0)>1&&u&&!u.x&&u.c.length===1&&/工程|^[壹貳參肆伍陸柒捌玖拾一二三四五六七八九十]+、/.test(u.c[0].s)&&!/[：:]|報價|估價|明細|價目|總表|[單表]$/.test(u.c[0].s)&&u.c[0].s.length<=20)first=u.c[0].s;L.slice(0,h.i).forEach(l=>l.x=1)}
+    /* 依表頭切成幾段，沒有表頭的頁面沿用上一段的欄位 */
+    const cut=[];let s=0;for(const h of hs){cut.push([null,s,h.i]);s=h.e+1;cut.push([h,s,null])}cut.push([null,s,L.length]);
+    const segs=[];for(let k=0;k<cut.length;k++){const[h,a]=cut[k],z=cut[k][2];if(h){/* 表頭正上方單獨一行的字，是下一張表的工種名稱 */const u=L[h.i-1],w=L[h.i-2];if(u&&!u.x&&u.c.length===1&&sq(u.c[0].s).length<=20&&!isN(u.c[0].s)&&(!w||u.y-w.y>1.5*u.h||/工程$/.test(sq(u.c[0].s))))u.ttl=1;const nx=cut[k+1];segs.push({h,l:L.slice(nx[1],nx[2])});k++}else if(z>a)segs.push({h:null,l:L.slice(a,z)})}
+    for(const g of segs){const body=g.l.filter(l=>!l.x);
+      if(g.h){/* 後面頁的表頭位置一樣就沿用同一組欄位；第一次決定欄位時，把每一頁的資料都拿來看 */const c=cur?.h&&near(cur.h,g.h)?{b:cur.b,t:cur.t}:cols(g.h,p,{L,all:under(g.h)}),T=c.t.map(sq);
+        if(!base){base=T;cur={...c,h:g.h,map:T.map((_,j)=>j)};emit(T.slice(),p.n);if(first)emit([first],p.n)}
+        else{const used=new Set,map=T.map(t=>{let j=base.findIndex((x,j)=>x===t&&!used.has(j));if(j<0&&t){const k=HD.find(([,re])=>re.test(t.replace(/[()（）元]|NT\$?/g,'')));if(k)j=base.findIndex((x,j)=>!used.has(j)&&k[1].test(x.replace(/[()（）元]|NT\$?/g,'')))}if(j<0){base.push(t);j=base.length-1}used.add(j);return j});cur={...c,h:g.h,map}}}
+      if(!cur||!body.length)continue;const{b,map}=cur,ix=k=>base.findIndex(t=>HD.find(h=>h[0]===k)[1].test(t.replace(/[()（）元]|NT\$?/g,''))),noj=ix('no');
+      const x0=Math.min(...body.map(l=>l.c[0].x)),W=Math.max(...body.map(l=>l.c.at(-1).r))-x0;
+      for(const l of body){l.q=put(b,l);l.a=anc(l);l.fee=l.c.some(c=>/^(小計|合計|總計|總價|稅前|稅金|營業稅|管理費|工程管理費|直接工程費|折讓|減：|含稅|未稅)|(小計|合計|總計)$/.test(sq(c.s)));l.own=l.fee&&l.a||l.a||l.q.some(q=>map[q.j]===noj)||new RegExp(`^([${CNO}]+|[(（][${CNO}]+[)）])、`).test(sq(l.c[0].s))}
+      const A=body.filter(l=>l.a),gaps=A.slice(1).map((l,k)=>l.y-A[k].y).filter(x=>x>0).sort((a,b)=>a-b),med=gaps[gaps.length>>1]||1e9;
+      /* 兩行之間有橫線一定是不同列；同一格裡有兩行以上數字時，改用行距判斷 */
+      const band=[];body.forEach((l,k)=>{if(k&&!l.ttl&&!sep(p,body[k-1],l,W))band.at(-1).push(l);else band.push([l])});
+      /* 每個數字欄最多只有一行有數字，才算同一列 */
+      const nc=['qty','price','cost','total'].map(ix).filter(j=>j>=0),one=B=>nc.every(j=>B.filter(l=>l.q.some(q=>map[q.j]===j&&(isN(q.s)||qu(q.s)))).length<=1);
+      const ruled=body.length>2&&band.length>=.5*A.length;
+      for(const B of band){let grp;
+        const boxed=ruled&&one(B)&&!(B.some(l=>l.fee&&l.a)&&B.filter(l=>l.a).length>1)&&B.length<9&&p.H.some(h=>h[0]>B.at(-1).m&&h[0]<B.at(-1).y+2.5*B.at(-1).h&&h[2]-h[1]>=.4*W);
+        if(boxed)grp=[B];else{/* 先把靠在一起的行分成一堆一堆；一堆裡只有一筆就是同一列，否則各找最近的 */const G0=[];B.forEach((l,k)=>{const g=k?l.y-B[k-1].y:1e9;if(g<=1.75*l.h&&g<.86*med)G0.at(-1).push(l);else G0.push([l])});grp=G0.flatMap(B=>{if(B.filter(l=>l.own).length<2)return[B];const to=B.map((l,k)=>{if(l.own&&k&&l.a&&B[k-1].a&&!l.fee&&!B[k-1].fee&&l.y-B[k-1].y<1.25*l.h&&l.y-B[k-1].y<.7*med&&one([B[k-1],l]))return k-1;if(l.own)return k;const u=k?l.y-B[k-1].y:1e9,d=k<B.length-1?B[k+1].y-l.y:1e9,t=Math.min(u,d);return t<=1.75*l.h&&t<.86*med?(u<=d?k-1:k+1):k});
+          const root=k=>{const seen=new Set;while(to[k]!==k&&!seen.has(k)){seen.add(k);k=to[k]}return seen.has(k)?Math.min(...seen):k};const m=new Map;B.forEach((l,k)=>{const r=root(k);(m.get(r)??m.set(r,[]).get(r)).push(l)});return[...m.values()]})}
+        for(const G of grp){const r=Array(base.length).fill('');for(const l of G)for(const q of l.q.sort((a,b)=>a.x-b.x)){const j=map[q.j];r[j]=r[j]?glue(r[j],q.s,l.last===j?1:j===noj?0:undefined):q.s;l.last=j}
+          emit(r.map(s=>{const t=s.trim(),n=t.replace(/^(NT)?\$\s*/i,'');return n!==t&&isN(n)?n:t}),p.n)}}}});
+  return{rows,pgs,found}}
+/* 沒有「含稅總工程造價」的檔案，最後一筆數字之後的條款不用看 */
+function pdfTrim(o){if(o.rows.some(r=>r.some(c=>/^含稅總工程造價/.test(c))))return o;let k=o.rows.length-1;while(k>0&&!o.rows[k].some((c,j)=>j&&nv(c)!=null&&!/^\d{1,2}$/.test(c)))k--;o.rows.length=k+1;o.pgs.length=k+1;return o}
+async function pdfParse(buf){const pages=await pdfPages(buf),txt=pages.filter(p=>p.it.length),pic=pages.filter(p=>p.it.length<3&&p.img).map(p=>p.n);
+  if(!txt.length)return{...parse([]),err:'這份 PDF 是掃描檔或圖片，裡面沒有文字可以讀。請向對方要 Excel，或用電腦直接存出來的 PDF。'};
+  const o=pdfTrim(pdfRows(pages)),r=o.found?parse(o.rows):parse([]);if(r.err)r.err='這份 PDF 找不到表頭。請確認表格有一列同時寫著「項目」和「數量」，或改用 Excel。';
+  for(const l of[r.odd,r.bad])for(const x of l)x.pg=o.pgs[x.row-1];r.pdf=pages.length;r.pic=pic;return r}
+
 /* ---------- 再次匯入：對到原工項 ---------- */
 const nk=s=>String(s??'').normalize('NFKC').replace(/\s/g,'').toLowerCase();
 /* 有日報、追加減或估驗紀錄的工項不能刪 */
@@ -396,8 +528,8 @@ function setRes(r){const p=P(),mt=match(p.items,r.items);IM.res=r;IM.mt=mt;IM.pi
 function target(p){const f=IM.res.file,o={};if(IM.as==='c')return null;if(f.mgp!=null&&f.mgp!==(+p.mgmt||0))o.mgmt=f.mgp;if(f.taxp!=null&&f.taxp!==(+p.tax||0))o.tax=f.taxp;
   if(f.disc!=null){const d=f.disc+(IM.mode==='a'&&p.items.length?dsc(p):0);if(d!==dsc(p))o.disc=d}return Object.keys(o).length?o:null}
 const lst=(t,l,red)=>l.length?`<details class="im"><summary class="${red?'red':''}">${t}</summary><ul>${l.slice(0,300).map(x=>`<li>${x}</li>`).join('')}${l.length>300?`<li>還有 ${l.length-300} 項沒有列出</li>`:''}</ul></details>`:'';
-const odt=x=>`第 ${x.row} 列　${E(x.t.slice(0,40))}<br><span class="mut">${E(x.w)}${x.a?`，金額 ${fm(x.a)}`:''}</span>`, itx=i=>`${E(i.sec)}：${E(i.name)}　${i.qty==null?'沒有數量':fq(i.qty)} ${E(i.unit)}${i.price!=null?` × ${fq(i.price)}`:''}`;
-function showImp(){const r=IM.res,p=P(),tg=target(p);$('#xr').innerHTML=`${IM.sheets?.length>1?`<label>工作表<select id="xs">${IM.sheets.map((n,i)=>`<option value="${i}" ${i===IM.i?'selected':''}>${E(n)}（${IM.all[i].items.length} 項）</option>`).join('')}</select></label>`:''}${r.err?`<p class="red" style="margin-top:8px">${r.err}</p>`:`<p style="margin-top:8px"><b>讀到 ${r.items.length} 項、${new Set(r.items.map(i=>i.sec)).size} 個工種${r.rz?'（任在算量器報價單）':''}</b></p>
+const odt=x=>`${x.pg?`第 ${x.pg} 頁`:`第 ${x.row} 列`}　${E(x.t.slice(0,40))}<br><span class="mut">${E(x.w)}${x.a?`，金額 ${fm(x.a)}`:''}</span>`, itx=i=>`${E(i.sec)}：${E(i.name)}　${i.qty==null?'沒有數量':fq(i.qty)} ${E(i.unit)}${i.price!=null?` × ${fq(i.price)}`:''}`;
+function showImp(){const r=IM.res,p=P(),tg=target(p);$('#xr').innerHTML=`${IM.sheets?.length>1?`<label>工作表<select id="xs">${IM.sheets.map((n,i)=>`<option value="${i}" ${i===IM.i?'selected':''}>${E(n)}（${IM.all[i].items.length} 項）</option>`).join('')}</select></label>`:''}${r.err?`<p class="red" style="margin-top:8px">${r.err}</p>`:`<p style="margin-top:8px"><b>讀到 ${r.items.length} 項、${new Set(r.items.map(i=>i.sec)).size} 個工種${r.rz?'（任在算量器報價單）':''}</b></p>${r.pdf?`${r.pic.length?`<p class="red">第 ${r.pic.join('、')} 頁是圖片，沒有讀到。</p>`:''}<p class="mut">PDF 是照文字位置讀的，請先看下面的金額有沒有相符，再抽看幾項。</p>${lst(`看讀到的 ${r.items.length} 項`,r.items.map(i=>itx(i)+(i.spec?`<br><span class="mut">${E(i.spec)}</span>`:'')))}`:''}
 ${lst(`${r.bad.length} 項的金額和檔案對不上`,r.bad.map(odt),1)}${lst(`${r.odd.length} 列沒有匯入，請看一下`,r.odd.map(odt),r.odd.some(x=>x.a))}
 ${r.skip.length||r.sub||r.opts.length?`<p class="mut" style="margin-top:6px">${[r.skip.length&&`小計、合計和費用 ${r.skip.length} 列不當工項（${E([...new Set(r.skip)].slice(0,5).join('、'))}）`,r.sub&&`工料細項 ${r.sub} 列已含在單價裡，不另外計價`,r.opts.length&&`選配 ${r.opts.length} 項不在總價裡，沒有匯入（${E(r.opts.slice(0,3).join('、'))}）`].filter(Boolean).join('。')}。</p>`:''}
 <div class="grid" style="margin-top:10px"><label>檔案裡的單價是<select id="xk"><option value="p">報價單價</option><option value="c" ${IM.as==='c'?'selected':''}>成本單價</option></select></label><label>匯入方式<select id="xw">${[['a','加在後面'],...(p.items.length?[['u','更新目前報價（保留日報和追加減）']]:[]),['r','取代目前報價']].map(([k,t])=>`<option value="${k}" ${IM.mode===k?'selected':''}>${t}</option>`).join('')}</select></label></div>
@@ -416,14 +548,14 @@ function showSum(){const p=P(),r=IM.res,f=r.file,u=IM.mode==='u';if(u)IM.rv=revi
   const L=[];if(cost)L.push([u?'更新後成本合計':'成本合計',f.direct,u?ls.reduce((a,i)=>a+cst(i),0):t.direct]);else{L.push(['工程費小計',f.direct,t.direct]);if(f.disc||dd)L.push(['折讓',f.disc??null,dd]);L.push(['含稅總計',f.grand!=null&&/含稅|造價/.test(f.glabel)?f.grand:null,t.total]);if(f.grand!=null&&!/含稅|造價/.test(f.glabel))L.push([`檔案的「${f.glabel}」`,f.grand,[t.direct,t.sub,t.total].find(x=>Math.abs(x-f.grand)<1)??t.direct])}
   const off=L.some(([,a,b])=>a!=null&&Math.abs(a-b)>=.5),kp=u?IM.rv.gone.filter(g=>!g.drop):[],ka=kp.reduce((a,g)=>a+amt(g.i),0),why=[];
   if(!cost){if(f.disc!=null&&f.disc!==dd)why.push('折讓和檔案不同');if(kp.length)why.push(`保留了 ${kp.length} 項檔案沒有的工項，共 ${fm(ka)} 元`);if(tg&&!IM.useRate&&(tg.mgmt!=null||tg.tax!=null))why.push('管理費或營業稅的比例和檔案不同');if(r.bad.length)why.push(`${r.bad.length} 項的金額和檔案對不上`);const oa=r.odd.reduce((a,x)=>a+(x.a||0),0);if(oa)why.push(`沒有匯入的列共 ${fm(oa)} 元`);if(!r.rz&&f.mg!=null&&f.mgp==null)why.push(`檔案的管理費 ${fm(f.mg)} 元請在案件設定填比例`)}
-  $('#xm').innerHTML=`<div class="box"><b>${u?'更新後的金額':'金額核對'}</b><table class="tb"><tr><th></th><th>檔案</th><th>${u?'更新後':'讀到'}</th><th>差額</th></tr>${L.map(([a,b,c])=>`<tr><td>${E(a)}</td><td>${b==null?'沒寫':fm(b)}</td><td><b>${fm(c)}</b></td><td>${b==null?'':Math.abs(c-b)<.5?'相符':`<span class="red">${c>b?'多':'少'} ${fm(Math.abs(c-b))}</span>`}</td></tr>`).join('')}</table>${why.length&&off?`<p class="red" style="font-size:14px;margin-top:6px">${E(why.join('。'))}。</p>`:off?'<p class="red" style="font-size:14px;margin-top:6px">金額和檔案不同，請對一下原檔再匯入。</p>':''}</div><p id="xe" class="red" role="alert"></p>`}
+  $('#xm').innerHTML=`<div class="box"><b>${u?'更新後的金額':'金額核對'}</b><table class="tb"><tr><th></th><th>檔案</th><th>${u?'更新後':'讀到'}</th><th>差額</th></tr>${L.map(([a,b,c])=>`<tr><td>${E(a)}</td><td>${b==null?'沒寫':fm(b)}</td><td><b>${fm(c)}</b></td><td>${b==null?'':Math.abs(c-b)<.5?'相符':`<span class="red">${c>b?'多':'少'} ${fm(Math.abs(c-b))}</span>`}</td></tr>`).join('')}</table>${why.length&&off?`<p class="red" style="font-size:14px;margin-top:6px">${E(why.join('。'))}。</p>`:off?'<p class="red" style="font-size:14px;margin-top:6px">金額和檔案不同，請對一下原檔再匯入。</p>':r.pdf&&!L.some(([,a])=>a!=null)?'<p class="red" style="font-size:14px;margin-top:6px">這份 PDF 沒有讀到合計，不能自動核對，請自己對一下總額。</p>':''}</div><p id="xe" class="red" role="alert"></p>`}
 $('#dlg').addEventListener('change',async e=>{const t=e.target;if(t.id==='xs'){IM.i=+t.value;setRes(IM.all[IM.i])}
   if(t.id==='xw'){IM.mode=t.value;showImp()}if(t.id==='xk'){IM.as=t.value;showImp()}if(t.id==='xp'){IM.useRate=t.checked;showSum()}
   if(t.dataset.pk!=null){IM.pick[t.dataset.pk]=t.value;showSum()}if(t.dataset.dp!=null){IM.drop[t.dataset.dp]=t.checked;showSum()}
-  if(t.id==='xf'&&t.files[0]){$('#xr').textContent='讀取中';try{const f=t.files[0];let sheets,all;
-    if(/\.csv$/i.test(f.name)){sheets=[f.name];all=[parse(split(await csv(f),','))]}
+  if(t.id==='xf'&&t.files[0]){$('#xr').textContent='讀取中';const f=t.files[0],isP=/\.pdf$/i.test(f.name)||f.type==='application/pdf';try{let sheets,all;
+    if(isP){sheets=[f.name];all=[await pdfParse(await f.arrayBuffer())]}else if(/\.csv$/i.test(f.name)){sheets=[f.name];all=[parse(split(await csv(f),','))]}
     else{const X=await xl(),wb=X.read(await f.arrayBuffer(),{type:'array'});sheets=wb.SheetNames;all=sheets.map(n=>{const s=wb.Sheets[n];if(!s['!ref'])return parse([]);const o=X.utils.decode_range(s['!ref']);o.s={r:0,c:0};return parse(X.utils.sheet_to_json(s,{header:1,raw:true,defval:'',range:o}),(r,c)=>s[X.utils.encode_cell({r,c})])})}
-    let i=0;all.forEach((a,k)=>{if(a.items.length>all[i].items.length)i=k});IM={sheets,all,i};setRes(all[i])}catch(x){IM=null;$('#xr').innerHTML='<p class="red">這個檔案讀不到，請另存成 .xlsx 再試，或直接複製貼上。</p>'}}});
+    let i=0;all.forEach((a,k)=>{if(a.items.length>all[i].items.length)i=k});IM={sheets,all,i};setRes(all[i])}catch(x){IM=null;$('#xr').innerHTML=`<p class="red">${!isP?'這個檔案讀不到，請另存成 .xlsx 再試，或直接複製貼上。':x?.name==='PasswordException'?'這份 PDF 有密碼，請先存成沒有密碼的 PDF 再選。':!self.pdfjsLib?'讀 PDF 的程式還沒存到手機，請連上網路再試一次。':'這份 PDF 讀不到，檔案可能不完整。請重新存一次，或改用 Excel。'}</p>`}}});
 async function csv(f){const b=await f.arrayBuffer();try{return new TextDecoder('utf-8',{fatal:true}).decode(b)}catch{return new TextDecoder('big5').decode(b)}}
 /* 引號裡可以有逗號、換行；一般貼上（Tab 分隔）只在格子開頭是引號而且有成對時才當引號 */
 function split(s,d){const o=[];let r=[],i=0;s=s.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n');const n=s.length;
@@ -489,7 +621,7 @@ async function out(k){const p=P(),b=build(p),nm=`${b.title}_${p.name}${V.ref?'_'
   clearTimeout(slow);if($('#st').textContent==='讀取中')st(db?'存在這台裝置':'這台裝置不能存檔');drain();ready=true;route();self.__up=1;if(db)RZ.assets.tidy(new Set(Object.values(D.logs).flatMap(l=>l.photos))).catch(()=>{});
   const sw=navigator.serviceWorker;if(sw){const had=!!sw.controller;let re=false;sw.addEventListener('controllerchange',()=>{if(!had||re)return;const go=()=>{if(busy()||dirty.size||flying.size)return setTimeout(go,3000);re=true;location.reload()};go()});
     sw.register('sw.js',{updateViaCache:'none'}).then(r=>{r.active?.postMessage('fill');document.addEventListener('visibilitychange',()=>document.hidden||r.update().catch(()=>{}))}).catch(()=>{})}})();
-/* 供測試 */ self.__rz={parse,split,match,calc,M,valn,clAmt,tot,btot,D,V,A,get IM(){return IM}};
+/* 供測試 */ self.__rz={pdfPages,pdfRows,pdfParse,nrm,parse,split,match,calc,M,valn,clAmt,tot,btot,D,V,A,get IM(){return IM}};
 }
 </script>
 </body>

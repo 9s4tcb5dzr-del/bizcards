@@ -7,3 +7,5 @@
 - 換手機或清除資料前，請先在首頁按「下載備份」。
 
 Excel 元件：xlsx-js-style（授權見 `vendor/`）。
+
+PDF 元件：pdf.js 3.11.174（Mozilla，Apache 2.0）；`pdf-cmaps.js` 是它附的中文字碼表。
