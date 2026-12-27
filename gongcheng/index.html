@@ -7,6 +7,12 @@
 <meta name="description" content="室內裝修的報價、追加減、施工日報、請款與發包，資料只存在這台裝置。">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' data: blob:; connect-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="robots" content="noindex">
+<meta property="og:type" content="website">
+<meta property="og:title" content="任在工程管理">
+<meta property="og:description" content="室內裝修的報價、追加減、施工日報、請款與發包，資料只存在這台裝置。">
+<meta property="og:image" content="https://9s4tcb5dzr-del.github.io/bizcards/gongcheng/icons/icon-512.png">
+<meta property="og:url" content="https://9s4tcb5dzr-del.github.io/bizcards/gongcheng/">
+<meta name="twitter:card" content="summary">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><link rel="icon" href="icons/icon-192.png">
 <meta name="theme-color" content="#1d1b18"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="工程管理"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <style>
@@ -624,6 +630,19 @@ async function out(k){const p=P(),b=build(p),nm=`${b.title}_${p.name}${V.ref?'_'
     sw.register('sw.js',{updateViaCache:'none'}).then(r=>{r.active?.postMessage('fill');document.addEventListener('visibilitychange',()=>document.hidden||r.update().catch(()=>{}))}).catch(()=>{})}})();
 /* 供測試 */ self.__rz={pdfPages,pdfRows,pdfParse,nrm,parse,split,match,calc,M,valn,clAmt,tot,btot,D,V,A,get IM(){return IM}};
 }
+</script>
+
+<script>
+(function(){
+"use strict";
+if(new URLSearchParams(location.search).get("action")!=="new-case")return;
+var tries=0;
+var timer=setInterval(function(){
+  var b=document.querySelector('[data-a="new"]');
+  if(b){clearInterval(timer);b.click()}
+  else if(++tries>40)clearInterval(timer);
+},250);
+})();
 </script>
 </body>
 </html>

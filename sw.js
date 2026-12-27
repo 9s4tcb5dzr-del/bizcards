@@ -1,7 +1,7 @@
 /* 工程名片夾 service worker：把整個 App 存在手機裡，離線也能開
    - 畫面程式（index.html 等）有網路時一律抓最新版，沒網路才用手機裡存的，所以更新會馬上生效
    - 辨識引擎、語言檔、Excel 元件很大，存在另一個不會隨版本刪掉的快取，更新時不用重新下載 */
-const VER="bizcards-v10";
+const VER="bizcards-v11";
 const VENDOR="bizcards-vendor";
 const APP=["./","index.html","parse.js","manifest.webmanifest","icons/icon-192.png","icons/icon-512.png","icons/apple-touch-icon.png"];
 const BIG=["vendor/tesseract/tesseract.min.js","vendor/tesseract/worker.min.js","vendor/lang/chi_tra.traineddata","vendor/lang/eng.traineddata","vendor/xlsx.full.min.js"];
@@ -13,12 +13,12 @@ const isOther=u=>u.pathname===OTHER||u.pathname.startsWith(OTHER+"/");
 self.addEventListener("install",e=>{e.waitUntil((async()=>{
   const app=await caches.open(VER),ven=await caches.open(VENDOR);
   await Promise.all(APP.map(async p=>{const r=await fetch(p,{cache:"no-cache"});if(r.ok)await app.put(p,r)}));
-  // 大檔：舊版快取裡有就直接搬過來，沒有才下載
+  // 大檔（辨識引擎、語言檔、Excel 元件）改為第一次用到時才下載，
+  // 安裝時只把舊版已下載的搬過來，避免首次開啟就吃掉約 8.6MB 流量
   await Promise.all(BIG.map(async p=>{
     if(await ven.match(p))return;
     const old=await caches.match(p,{ignoreSearch:true});
-    if(old){await ven.put(p,old);return}
-    const r=await fetch(p);if(r.ok)await ven.put(p,r)}));
+    if(old)await ven.put(p,old)}));
   await self.skipWaiting()})())});
 
 self.addEventListener("activate",e=>{e.waitUntil((async()=>{

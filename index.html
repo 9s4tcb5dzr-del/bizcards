@@ -5,6 +5,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>工程名片夾</title>
 <meta name="description" content="離線名片管理：拍名片、本機辨識文字、依行業自動分類，可搜尋、匯出 Excel。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="工程名片夾">
+<meta property="og:description" content="離線名片管理：拍名片、本機辨識文字、依行業自動分類，可搜尋、匯出 Excel。">
+<meta property="og:image" content="https://9s4tcb5dzr-del.github.io/bizcards/icons/icon-512.png">
+<meta property="og:url" content="https://9s4tcb5dzr-del.github.io/bizcards/">
+<meta name="twitter:card" content="summary">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https://api.anthropic.com; worker-src 'self' blob:; manifest-src 'self'; base-uri 'self'; form-action 'self'">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#f05a1a">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -374,7 +381,7 @@ $(".scan .cam").addEventListener("click",e=>{if(e.target.id==="camIn"||!hasCam()
  openCamera(b=>handle([b])).then(ok=>{if(ok===false)camFallback()})});
 
 /* ---------- 畫面 ---------- */
-const APP_VER="v10";
+const APP_VER="v11";
 const statText=()=>`${cards.length} 張名片 · ${new Set(cards.map(c=>c.category)).size} 類 · 存在這支手機 · ${APP_VER}`;
 function matches(c,q){if(!q)return true;q=q.toLowerCase();return FIELDS.some(([k])=>String(c[k]||"").toLowerCase().includes(q))||scopeOf(c).some(t=>t.toLowerCase().includes(q))||String(c.raw||"").toLowerCase().includes(q)}
 const chips=c=>scopeOf(c).map(t=>`<span class="chip" data-tag="${esc(t)}">${esc(t)}</span>`).join("");
@@ -542,7 +549,7 @@ async function xlsx(){
 $("#xlsBtn").addEventListener("click",xlsx);
 async function backup(){
  const data={app:"工程名片夾",version:2,exported:new Date().toISOString(),folders:custom,cards};
- if(await saveFile("名片夾備份_"+today()+".json",new Blob([JSON.stringify(data)],{type:"application/json"})))toast("備份檔已產生，請存到雲端硬碟或傳給自己")}
+ if(await saveFile("名片夾備份_"+today()+".json",new Blob([JSON.stringify(data)],{type:"application/json"}))){try{localStorage.setItem("bizcards.lastBackup",String(Date.now()))}catch(e){}toast("備份檔已產生，請存到雲端硬碟或傳給自己")}}
 async function restore(file){
  try{const d=JSON.parse(await file.text());if(!d||!Array.isArray(d.cards))throw 0;
   const ids=new Set(cards.map(c=>c.id));let n=0;
@@ -610,7 +617,7 @@ $("#moreBtn").addEventListener("click",()=>{
  <button id="m2">複製目前資料夾的 vCard（可匯入通訊錄）</button>
  <button id="m3">重新分類「其他」資料夾的名片</button>
  <button id="m6">辨識設定</button></div>
- <p class="note" style="margin-top:14px">App 版本：${APP_VER}<br>名片只存在這台裝置，不會上傳。換手機或刪掉 App 前，請先「備份」，再到新裝置「還原」。<br>離線辨識：<span id="offst">${ocrReady?'<b class="ok">已就緒</b>':"準備中…"}</span>${cfg.on&&cfg.key?"　雲端辨識：開啟（有網路時使用）":""}</p>`);
+ <p class="note" style="margin-top:14px">App 版本：${APP_VER}<br>名片只存在這台裝置，不會上傳。換手機或刪掉 App 前，請先「備份」，再到新裝置「還原」。<br>離線辨識：<span id="offst">${ocrReady?'<b class="ok">已就緒</b>':"第一次辨識時下載，之後離線可用"}</span>${cfg.on&&cfg.key?"　雲端辨識：開啟（有網路時使用）":""}</p>`);
  bg.querySelector("#m0").onclick=()=>{close();xlsx()};
  bg.querySelector("#m4").onclick=()=>{close();backup()};
  bg.querySelector("#m5").onchange=e=>{const f=e.target.files[0];close();if(f)restore(f)};
@@ -647,10 +654,88 @@ if("serviceWorker" in navigator&&location.protocol!=="file:"){
  navigator.serviceWorker.addEventListener("controllerchange",()=>{if(hadSW&&!reloaded&&!$("#camHost").innerHTML&&!$("#sheetHost").innerHTML){reloaded=true;location.reload()}});
  navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(reg=>{
   document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")reg.update().catch(()=>{})})}).catch(()=>{})}
-// 背景先把辨識引擎準備好，之後離線也能用
-setTimeout(()=>{getOCR().then(()=>{const s=$("#offst");if(s)s.innerHTML='<b class="ok">已就緒</b>'}).catch(e=>console.warn("OCR 預載失敗",e))},1500);
+// 辨識引擎改為第一次辨識時才下載（省流量）；已下載過就直接標示就緒
+if("caches" in window){caches.match("vendor/lang/chi_tra.traineddata",{ignoreSearch:true}).then(hit=>{if(hit)ocrReady=true}).catch(()=>{})}
 window.__app={parseCard,guess,get cards(){return cards},handle,getOCR};
 }
+</script>
+
+<style>
+#pwaBanners{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:90;display:grid;gap:8px;max-width:616px;margin:0 auto}
+.pwaBanner{display:flex;gap:10px;align-items:center;background:#1b1d22;color:#f5f2ea;border-radius:16px;padding:12px 14px;box-shadow:0 12px 32px rgba(0,0,0,.35);font-size:15px;line-height:1.45}
+.pwaBanner .txt{flex:1}
+.pwaBanner button{border:0;border-radius:10px;padding:9px 14px;font:inherit;font-weight:700;cursor:pointer;min-height:44px}
+.pwaBanner .go{background:#f05a1a;color:#fff}
+.pwaBanner .later{background:transparent;color:#cfcbc2}
+#pwaGuide{position:fixed;inset:0;z-index:95;background:rgba(10,10,12,.55);display:grid;place-items:end center}
+#pwaGuide .card{background:#fff;color:#1b1d22;border-radius:20px 20px 0 0;padding:22px 20px calc(20px + env(safe-area-inset-bottom));max-width:640px;width:100%;line-height:1.7}
+#pwaGuide h3{margin:0 0 8px}
+#pwaGuide button{width:100%;border:0;border-radius:12px;padding:13px;font:inherit;font-weight:700;background:#f05a1a;color:#fff;cursor:pointer;min-height:48px}
+@media(prefers-color-scheme:dark){#pwaGuide .card{background:#212328;color:#eceae4}}
+</style>
+<script>
+(function(){
+"use strict";
+var DAY=86400000,now=Date.now();
+var standalone=window.matchMedia("(display-mode: standalone)").matches||window.navigator.standalone===true;
+var isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
+var deferredPrompt=null;
+var host=document.createElement("div");host.id="pwaBanners";document.body.appendChild(host);
+function banner(id,text,goLabel,onGo,onLater){
+  if(document.getElementById(id))return;
+  var el=document.createElement("div");el.className="pwaBanner";el.id=id;
+  el.innerHTML='<div class="txt"></div><button class="go" type="button"></button><button class="later" type="button">稍後</button>';
+  el.querySelector(".txt").textContent=text;
+  var go=el.querySelector(".go");go.textContent=goLabel;
+  go.onclick=function(){el.remove();onGo&&onGo()};
+  el.querySelector(".later").onclick=function(){el.remove();onLater&&onLater()};
+  host.appendChild(el);
+}
+function showIOSGuide(){
+  var g=document.createElement("div");g.id="pwaGuide";
+  g.innerHTML='<div class="card"><h3>把名片夾加到主畫面</h3><p>1. 點 Safari 下方的「分享」按鈕<br>2. 往下滑，選「加入主畫面」<br>3. 按右上角「新增」</p><p>之後就能像 App 一樣從桌面開啟，離線也能用。</p><button type="button">知道了</button></div>';
+  g.querySelector("button").onclick=function(){g.remove()};
+  g.addEventListener("click",function(e){if(e.target===g)g.remove()});
+  document.body.appendChild(g);
+}
+function maybeInstallBanner(){
+  if(standalone)return;
+  var dismissed=+localStorage.getItem("bizcards.installDismissed")||0;
+  if(now-dismissed<14*DAY)return;
+  if(!deferredPrompt&&!isIOS)return;
+  banner("pwaInstall","把「工程名片夾」安裝到桌面，像 App 一樣開啟，離線也能用。","安裝",
+    function(){
+      if(deferredPrompt){deferredPrompt.prompt();deferredPrompt.userChoice.then(function(){deferredPrompt=null})}
+      else showIOSGuide();
+    },
+    function(){localStorage.setItem("bizcards.installDismissed",String(Date.now()))});
+}
+window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();deferredPrompt=e;maybeInstallBanner()});
+window.addEventListener("appinstalled",function(){var el=document.getElementById("pwaInstall");if(el)el.remove()});
+setTimeout(maybeInstallBanner,1200);
+
+/* 備份提醒：有名片、且 30 天沒備份才提醒，稍後則 7 天後再說（名片在 IndexedDB，從 App 本體取張數） */
+function backupReminder(tries){
+  var count=0;
+  try{count=(window.__app&&window.__app.cards||[]).length}catch(e){}
+  if(!count){if(tries<10)setTimeout(function(){backupReminder(tries+1)},1000);return}
+  var last=+localStorage.getItem("bizcards.lastBackup")||0;
+  var snooze=+localStorage.getItem("bizcards.backupSnooze")||0;
+  if(now-snooze<7*DAY)return;
+  if(last&&now-last<30*DAY)return;
+  var msg=last?("名片已 "+Math.floor((now-last)/DAY)+" 天沒備份，建議備份一份檔案保存。")
+              :"名片只存在這台裝置，建議先備份一份檔案，換手機才不會遺失。";
+  banner("pwaBackup",msg,"前往備份",
+    function(){var m=document.getElementById("moreBtn");if(m)m.click()},
+    function(){localStorage.setItem("bizcards.backupSnooze",String(Date.now()))});
+}
+setTimeout(function(){backupReminder(0)},2000);
+
+/* 桌面捷徑：?action=scan 直接開相機 */
+if(new URLSearchParams(location.search).get("action")==="scan"){
+  setTimeout(function(){var cam=document.querySelector(".scan .cam");if(cam)cam.click()},600);
+}
+})();
 </script>
 </body>
 </html>
